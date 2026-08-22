@@ -1,0 +1,112 @@
+# ==============================================================================
+# Project WhaleLink — .gitignore
+# ==============================================================================
+
+# --- Python & Bytecode ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# --- Virtual Environments ---
+venv/
+env/
+ENV/
+.venv/
+env.bak/
+venv.bak/
+
+# --- Datasets & Imagery (All Raw, Processed, and Annotations) ---
+data/
+datasets/
+data/raw/
+data/yolo_dataset/
+data/ais/
+
+# Dataset archives & compressed dumps
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+
+# Raw and processed imagery files
+*.tif
+*.tiff
+*.TIF
+*.TIFF
+*.geotiff
+*.jpg
+*.jpeg
+*.png
+*.bmp
+
+# Geospatial datasets & vector layers
+*.geojson
+*.gpkg
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+
+# --- Model Weights & Training Runs (YOLOv8 / PyTorch) ---
+runs/
+*.pt
+*.pth
+*.onnx
+*.engine
+*.tflite
+*.pb
+weights/
+wandb/
+
+# --- Generated Outputs & Intermediate Predictions ---
+outputs/
+
+# --- Jupyter Notebooks & Caches ---
+.ipynb_checkpoints/
+*-checkpoint.ipynb
+.virtual_documents/
+
+# --- IDEs & Editors ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+
+# --- OS-generated Files ---
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+[Dd]esktop.ini
+
+# --- Logs & Temp ---
+*.log
+logs/
+tmp/
+scratch/
