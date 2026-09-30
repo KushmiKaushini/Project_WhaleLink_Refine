@@ -27,7 +27,9 @@
 | 4 | [⚠️ **04_Risk_Register.md**](./04_Risk_Register.md) | Reassessed risk register (data risks resolved; ML/GIS technical risks active) | 🟢 v2.0 |
 | 5 | [⚙️ **05_Development_Phase_Specification.md**](./05_Development_Phase_Specification.md) | Complete engineering blueprint (YOLOv8 training, inference, QGIS schema) | 🟢 v1.0 |
 | 6 | [📄 **06_Research_Proposal_Horizon_Campus.pdf**](./06_Research_Proposal_Horizon_Campus.pdf) | Approved academic research proposal document | 🟢 Approved |
-| 7 | [📓 **Google Colab Notebooks**](../notebooks/) | Interactive Colab GPU training & inference notebooks | 🟢 v1.0 |
+| 7 | [🖥️ **07_Web_UI_Specification.md**](./07_Web_UI_Specification.md) | Full technical spec for the SBBWD analytics dashboard (design, panels, data schema) | 🟢 v1.0 |
+| 8 | [📓 **Google Colab Notebooks**](../notebooks/) | Interactive Colab GPU training & inference notebooks | 🟢 v1.0 |
+| — | [🌐 **Dashboard (Web UI)**](../dashboard/index.html) | Interactive browser dashboard — Detection Map, Metrics, Risk Analysis, Ablation Study | 🟢 v1.0 |
 
 ---
 
