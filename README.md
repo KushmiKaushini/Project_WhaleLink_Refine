@@ -71,7 +71,8 @@ Project_WhaleLink_Refine/
 │   ├── __init__.py
 │   ├── train.py                                   ← Model training orchestrator
 │   ├── evaluate.py                                ← Evaluation & ablation analysis
-│   └── infer_raw.py                               ← Sliding-window GeoTIFF inference
+│   ├── infer_raw.py                               ← Sliding-window GeoTIFF inference & SAHI
+│   └── gee_connector.py                           ← Google Earth Engine (GEE) satellite pipeline
 │
 ├── outputs/                                       ← Generated Artifacts & Reports
 │   ├── metrics/                                   ← Metrics CSVs (baseline, ablation, sweep)
@@ -84,6 +85,7 @@ Project_WhaleLink_Refine/
 │   └── yolo_dataset/                              ← 4,478 standardized YOLO image pairs
 │       └── data.yaml                              ← Dataset split configuration
 │
+├── .env.sample                                    ← Environment variables template (GEE, Roboflow, APIs)
 ├── requirements.txt                               ← Dependency specification
 └── main.py                                        ← Phase 3 local master runner script
 ```
