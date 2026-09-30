@@ -1,4 +1,4 @@
-# 🐋 Project WhaleLink
+# Project WhaleLink
 ### Feasibility Evaluation of Satellite-Based Blue Whale Detection (SBBWD) Using Deep Learning and Spatial Risk Overlay in Southern Sri Lankan Waters
 
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
@@ -15,7 +15,7 @@
 
 ---
 
-## 📌 1. Academic Research Overview
+## 1. Academic Research Overview
 
 **Project WhaleLink** is an applied artificial intelligence and geospatial data science research project developed at **Horizon Campus, Faculty of Information Technology** (Module IT41028).
 
@@ -35,7 +35,7 @@ The research investigates the technical feasibility of **Satellite-Based Blue Wh
 
 ---
 
-## 🏗️ 2. End-to-End System Architecture
+## 2. End-to-End System Architecture
 
 ```mermaid
 flowchart TD
@@ -72,13 +72,13 @@ flowchart TD
 
 ---
 
-## 🖥️ 3. Interactive Web Dashboard (`dashboard/`)
+## 3. Interactive Web Dashboard (`dashboard/`)
 
 The platform features a modern, responsive Single-Page Application (SPA) built on **React 18**, **TypeScript 5**, **Vite 5**, **Tailwind CSS**, and **React-Leaflet**, designed for maritime operators, conservation biologists, and thesis defense presentations.
 
 ```
 +----------------------------------------------------------------------------------------------------+
-|  🐋 WhaleLink SBBWD — Real-Time Marine Conservation Monitoring Platform    [Status: LIVE] [01:45 UTC] |
+|   WhaleLink SBBWD — Real-Time Marine Conservation Monitoring Platform    [Status: LIVE] [01:45 UTC] |
 +----------------------------------------------------------------------------------------------------+
 |  KPI BANNER                                                                                        |
 |  [ 731 Raw Scenes | 4,478 YOLO Samples | 214 GEE Passes | 91.2% mAP@50 | 3 Active Collision Alerts ]|
@@ -91,14 +91,14 @@ The platform features a modern, responsive Single-Page Application (SPA) built o
 |                                    |  |                 SRI LANKA (Galle / Matara / Dondra)      |  |
 |  Live Detection Stream:            |  |  ~~~~~~~~~~~~~~~~~ Coastline ~~~~~~~~~~~~~~~~~~~~~~~~~  |  |
 |  • Det #1248 | Conf: 91% | G1L2    |  |                                                         |  |
-|    Lat: 5.821°N, Lon: 80.452°E     |  |       🐋 [Whale Cluster - CRI: 0.78 🔴]                  |  |
+|    Lat: 5.821°N, Lon: 80.452°E     |  |        [Whale Cluster - CRI: 0.78 [CRITICAL]]                  |  |
 |    Aspect Ratio: 3.42 (Whale)      |  |      ---------------------------------------             |  |
-|                                    |  |      🚢 === Existing IMO TSS (High Risk) === 🚢          |  |
+|                                    |  |       === Existing IMO TSS (High Risk) ===           |  |
 |  • Det #1247 | Conf: 87% | G0L1    |  |      ---------------------------------------             |  |
 |    Lat: 5.714°N, Lon: 80.291°E     |  |         == Proposed 15nm South TSS (Safe) ==             |  |
 |                                    |  +---------------------------------------------------------+  |
 |  Collision Risk Alerts:            |  BOTTOM: Multi-Metric Charts & Ablation Grid                  |
-|  🚨 High Risk Alert in Sector D-4  |  +-----------------------------+-----------------------------+|
+|   High Risk Alert in Sector D-4  |  +-----------------------------+-----------------------------+|
 |     Tanker "MSC ORION" (18.4 kts)  |  | Daily Detections vs. Traffic| Habitat Suitability vs. SST ||
 |     Intercept distance: 1.8 km     |  | [ Recharts Line Chart ]     | [ Scatter / Area Chart ]    ||
 +------------------------------------+--+-----------------------------+-----------------------------++
@@ -116,7 +116,7 @@ The platform features a modern, responsive Single-Page Application (SPA) built o
 
 ---
 
-## 🛰️ 4. Near Real-Time GEE Satellite Ingestion (Option A)
+## 4. Near Real-Time GEE Satellite Ingestion (Option A)
 
 Project WhaleLink includes a built-in **Google Earth Engine (GEE)** connector enabling on-demand queries and ingestion of newly acquired Copernicus Sentinel-2 MSI Level-2A imagery:
 
@@ -135,7 +135,7 @@ flowchart LR
 
 ---
 
-## 📁 5. Repository Structure
+## 5. Repository Structure
 
 ```
 Project_WhaleLink_Refine/
@@ -196,7 +196,7 @@ Project_WhaleLink_Refine/
 
 ---
 
-## 🗄️ 6. Data Assets Catalog
+## 6. Data Assets Catalog
 
 | Split / Folder | Format | Samples | Description |
 |---|---|---|---|
@@ -208,12 +208,12 @@ Project_WhaleLink_Refine/
 
 ---
 
-## ⚡ 7. Quick Start & Execution Guide
+## 7. Quick Start & Execution Guide
 
 ### Option 1: GPU Training on Google Colab (Recommended)
 1. Upload this repository to **Google Drive** (`/content/drive/MyDrive/Project_WhaleLink_Refine`).
 2. Open [`notebooks/WhaleLink_Phase3_Colab_Master.ipynb`](./notebooks/WhaleLink_Phase3_Colab_Master.ipynb) in Google Colab.
-3. Switch runtime to **T4 GPU** (**Runtime ➔ Change runtime type ➔ T4 GPU**).
+3. Switch runtime to **T4 GPU** (**Runtime -> Change runtime type -> T4 GPU**).
 4. Run all cells to execute training, ablation, and SAHI inference.
 5. Review [**Google Colab Guide**](./docs/07_Colab_Training_And_Execution_Guide.md) for step-by-step guidance.
 
@@ -254,7 +254,7 @@ npm run dev
 
 ---
 
-## 📊 8. Project Progress & Milestone Summary
+## 8. Project Progress & Milestone Summary
 
 ```
 [Phase 1] Foundation, Literature Review & Proposal   ████████████████████ 100% (Completed)
@@ -268,7 +268,7 @@ npm run dev
 
 ---
 
-## 👥 9. Research Team & Academic Governance
+## 9. Research Team & Academic Governance
 
 - **Institution:** Horizon Campus, Faculty of Information Technology
 - **Degree Program:** BSc (Hons.) in Information Technology (Module IT41028)
@@ -280,22 +280,22 @@ npm run dev
 
 ---
 
-## 📄 10. Documentation Index
+## 10. Documentation Index
 
 | # | Document | Description |
 |---|---|---|
-| 0 | [🏠 **00_Project_Hub.md**](./docs/00_Project_Hub.md) | Central command dashboard and workspace navigation index |
-| 1 | [📋 **01_Project_Charter.md**](./docs/01_Project_Charter.md) | Scope, team roles, research objectives & ethical rules |
-| 2 | [🗺️ **02_Master_Project_Plan.md**](./docs/02_Master_Project_Plan.md) | 5-phase roadmap with sprint breakdowns (including GEE Option A) |
-| 3 | [✅ **03_Master_ToDo_List.md**](./docs/03_Master_ToDo_List.md) | Granular 45-task tracker with live completion percentages |
-| 4 | [⚠️ **04_Risk_Register.md**](./docs/04_Risk_Register.md) | Comprehensive ML, GEE, and GIS risk assessment matrix |
-| 5 | [⚙️ **05_Development_Phase_Specification.md**](./docs/05_Development_Phase_Specification.md) | Detailed technical architecture and spatial data schemas |
-| 6 | [📄 **06_Research_Proposal_Horizon_Campus.pdf**](./docs/06_Research_Proposal_Horizon_Campus.pdf) | Official approved academic research proposal |
-| 7 | [📓 **07_Colab_Training_And_Execution_Guide.md**](./docs/07_Colab_Training_And_Execution_Guide.md) | Step-by-step Google Colab GPU training & execution guide |
-| 8 | [🖥️ **08_Web_UI_Specification.md**](./docs/08_Web_UI_Specification.md) | Full technical specification for the React analytics dashboard |
-| 9 | [🔐 **09_Environment_And_API_Setup_Guide.md**](./docs/09_Environment_And_API_Setup_Guide.md) | API account setup & `.env` configuration (GEE, CDSE, Roboflow, AIS) |
-| 10 | [🗺️ **10_UI_Development_Master_Plan.md**](./docs/10_UI_Development_Master_Plan.md) | UI development master plan, panel blueprints, and QA protocols |
-| 11 | [🛰️ **11_Realtime_Monitoring_Platform_Master_Plan.md**](./docs/11_Realtime_Monitoring_Platform_Master_Plan.md) | Near real-time SBBWD, AIS fusion & collision early warning plan |
+| 0 | [ **00_Project_Hub.md**](./docs/00_Project_Hub.md) | Central command dashboard and workspace navigation index |
+| 1 | [ **01_Project_Charter.md**](./docs/01_Project_Charter.md) | Scope, team roles, research objectives & ethical rules |
+| 2 | [ **02_Master_Project_Plan.md**](./docs/02_Master_Project_Plan.md) | 5-phase roadmap with sprint breakdowns (including GEE Option A) |
+| 3 | [[SUCCESS] **03_Master_ToDo_List.md**](./docs/03_Master_ToDo_List.md) | Granular 45-task tracker with live completion percentages |
+| 4 | [WARNING: **04_Risk_Register.md**](./docs/04_Risk_Register.md) | Comprehensive ML, GEE, and GIS risk assessment matrix |
+| 5 | [ **05_Development_Phase_Specification.md**](./docs/05_Development_Phase_Specification.md) | Detailed technical architecture and spatial data schemas |
+| 6 | [ **06_Research_Proposal_Horizon_Campus.pdf**](./docs/06_Research_Proposal_Horizon_Campus.pdf) | Official approved academic research proposal |
+| 7 | [ **07_Colab_Training_And_Execution_Guide.md**](./docs/07_Colab_Training_And_Execution_Guide.md) | Step-by-step Google Colab GPU training & execution guide |
+| 8 | [ **08_Web_UI_Specification.md**](./docs/08_Web_UI_Specification.md) | Full technical specification for the React analytics dashboard |
+| 9 | [ **09_Environment_And_API_Setup_Guide.md**](./docs/09_Environment_And_API_Setup_Guide.md) | API account setup & `.env` configuration (GEE, CDSE, Roboflow, AIS) |
+| 10 | [ **10_UI_Development_Master_Plan.md**](./docs/10_UI_Development_Master_Plan.md) | UI development master plan, panel blueprints, and QA protocols |
+| 11 | [ **11_Realtime_Monitoring_Platform_Master_Plan.md**](./docs/11_Realtime_Monitoring_Platform_Master_Plan.md) | Near real-time SBBWD, AIS fusion & collision early warning plan |
 
 ---
 

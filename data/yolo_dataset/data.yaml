@@ -1,0 +1,20 @@
+path: .  # Dataset root is this directory (data/yolo_dataset/) — resolved relative to this YAML file
+
+# Relative paths from the 'path' defined above
+train: train/images
+val: valid/images
+test: test/images
+
+nc: 1
+names: ['whale']
+
+# Metadata from Roboflow
+roboflow:
+  workspace: yolov8-whale-detection
+  project: whales-from-satellite
+  version: 8
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/yolov8-whale-detection/whales-from-satellite/dataset/8
+
+  # WhaleLink Project - Optimized data.yaml
+

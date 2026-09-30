@@ -1,4 +1,4 @@
-# 🖥️ UI DEVELOPMENT MASTER PLAN
+# UI DEVELOPMENT MASTER PLAN
 ## Project WhaleLink — SBBWD Analytics Dashboard & Interface Roadmap
 
 ---
@@ -15,7 +15,7 @@
 | **Research Team** | H M C M Bandara (`ITBIN-2211-0148`) · K K K Ekanayake (`ITBIN-2211-0184`) |
 | **Primary Supervisor** | Shirmila Siriweera (`shirmila@horizoncampus.edu.lk`) |
 | **Implementation Path** | `dashboard/` |
-| **Current Status** | 🟡 **PHASE 3: COMPONENT INTEGRATION & PIPELINE BINDING** |
+| **Current Status** | [IN PROGRESS] **PHASE 3: COMPONENT INTEGRATION & PIPELINE BINDING** |
 
 ---
 

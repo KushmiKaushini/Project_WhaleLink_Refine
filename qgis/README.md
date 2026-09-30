@@ -1,11 +1,11 @@
-# 🗺️ QGIS Workspace: Project WhaleLink Spatial Risk Analysis
+# QGIS Workspace: Project WhaleLink Spatial Risk Analysis
 
 ## Overview
 This directory contains the automated **QGIS 3.x Workspace** and vector layers for evaluating **Satellite-Based Blue Whale Detection (SBBWD)** occurrence overlap against **Automatic Identification System (AIS)** commercial vessel traffic off Southern Sri Lanka.
 
 ---
 
-## 📂 Spatial Layers Included
+## Spatial Layers Included
 
 | Layer Name | Type | Source Path | Description |
 |---|:---:|---|---|
@@ -18,11 +18,11 @@ This directory contains the automated **QGIS 3.x Workspace** and vector layers f
 
 ---
 
-## 🚀 How to Open in QGIS
+## How to Open in QGIS
 
 ### Option 1: Direct File Open
 1. Launch **QGIS Desktop** (Version 3.22 LTS, 3.28, or later).
-2. Go to **Project ➔ Open...** (or press `Ctrl + O`).
+2. Go to **Project -> Open...** (or press `Ctrl + O`).
 3. Select `qgis/whale_risk_analysis.qgs`.
 4. All 6 vector and raster layers will load pre-configured with coordinate reference system **WGS 84 (EPSG:4326)**.
 

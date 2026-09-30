@@ -1,4 +1,4 @@
-# 🔐 ENVIRONMENT CONFIGURATION & API SETUP GUIDE
+# ENVIRONMENT CONFIGURATION & API SETUP GUIDE
 ## Project WhaleLink — SBBWD External Services, Credentials & GEE Integration
 
 ---
@@ -76,7 +76,7 @@ flowchart LR
 
 ---
 
-### 🌍 Service 1: Google Earth Engine (GEE)
+### Service 1: Google Earth Engine (GEE)
 
 Google Earth Engine provides programmatic access to petabytes of Copernicus Sentinel-2 multispectral satellite imagery over the Sri Lankan marine corridor (`[79.80, 5.20, 81.60, 6.20]`).
 
@@ -124,7 +124,7 @@ earthengine authenticate
 
 ---
 
-### 🛰️ Service 2: Copernicus Data Space Ecosystem (CDSE)
+### Service 2: Copernicus Data Space Ecosystem (CDSE)
 
 The Copernicus Data Space Ecosystem provides European Space Agency (ESA) Sentinel-2 Level-2A bottom-of-atmosphere surface reflectance scenes.
 
@@ -146,7 +146,7 @@ The Copernicus Data Space Ecosystem provides European Space Agency (ESA) Sentine
 
 ---
 
-### 📦 Service 3: Roboflow Universe (Whale Detection Dataset v8)
+### Service 3: Roboflow Universe (Whale Detection Dataset v8)
 
 Roboflow hosts the standardized single-class satellite whale dataset (**4,478 annotated image pairs**) used for training YOLOv8.
 
@@ -167,7 +167,7 @@ Roboflow hosts the standardized single-class satellite whale dataset (**4,478 an
 
 ---
 
-### 🚢 Service 4: AIS Marine Vessel Traffic APIs
+### Service 4: AIS Marine Vessel Traffic APIs
 
 AIS (Automatic Identification System) vessel tracking records are required for **Phase 4: Spatial Risk Overlay** to calculate kernel density heatmaps of cargo and container traffic.
 
@@ -188,7 +188,7 @@ AIS_API_KEY=your_ais_api_token_here
 
 ---
 
-### 📊 Service 5: Weights & Biases (W&B — Optional Experiment Tracking)
+### Service 5: Weights & Biases (W&B — Optional Experiment Tracking)
 
 Weights & Biases automatically logs training loss, precision-recall curves, mAP progression, and GPU hardware metrics.
 
@@ -243,15 +243,15 @@ python -m src.gee_connector --test
 **Expected Successful Output:**
 ```
 ============================================================
-🐋 Project WhaleLink — Google Earth Engine (GEE) Connector
+ Project WhaleLink — Google Earth Engine (GEE) Connector
 ============================================================
-✅ GEE Initialized successfully (Project: whalelink-sbbwd-412300)
+[SUCCESS] GEE Initialized successfully (Project: whalelink-sbbwd-412300)
 
 [+] Querying Sentinel-2 Imagery over Southern Sri Lanka...
     Bounding Box: [79.8, 5.2, 81.6, 6.2]
     Date Range:   2023-01-01 to 2024-12-31
     Max Clouds:   15%
-[✔] Available Sentinel-2 Scenes Found: 284
+[[OK]] Available Sentinel-2 Scenes Found: 284
 [*] Sample Acquisition Dates: 2023-01-05, 2023-01-10, 2023-01-15...
 ```
 
@@ -264,7 +264,7 @@ In your Colab notebook ([`WhaleLink_Phase3_Colab_Master.ipynb`](file:///run/medi
 import ee
 ee.Authenticate()
 ee.Initialize(project='your-google-cloud-project-id')
-print("✅ Earth Engine initialized successfully in Colab!")
+print("[SUCCESS] Earth Engine initialized successfully in Colab!")
 ```
 
 ---

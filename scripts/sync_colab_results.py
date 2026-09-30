@@ -68,7 +68,7 @@ def sync_artifacts(source_dir, dry_run=False):
     """
     src = Path(source_dir)
     print("=" * 70)
-    print(f"🔄 Project WhaleLink — Colab Results Synchronization Tool")
+    print(f" Project WhaleLink — Colab Results Synchronization Tool")
     print(f"Source: {src}")
     print(f"Target: {PROJECT_ROOT}")
     print("=" * 70)
@@ -181,12 +181,12 @@ def sync_artifacts(source_dir, dry_run=False):
 
     # Summary Table
     print("\n" + "=" * 70)
-    print("📊 COLAB INGESTION AUDIT SUMMARY")
+    print(" COLAB INGESTION AUDIT SUMMARY")
     print("=" * 70)
     if synced_items:
         for item in synced_items:
             print(f"  [{item['Status']}] {item['Category']:<18}: {item['Item']:<38} ({item['Size']})")
-        print(f"\n✅ Total Artifacts Successfully Synced: {len(synced_items)}")
+        print(f"\n[SUCCESS] Total Artifacts Successfully Synced: {len(synced_items)}")
     else:
         print("[-] No new Colab artifacts found in source directory.")
         print("    Tip: Check if Google Colab has finished executing and saved outputs.")
@@ -210,7 +210,7 @@ def main():
     source_dir = find_colab_source_directory(args.source)
     
     if not source_dir:
-        print("❌ Could not locate Google Drive or Colab downloads directory.")
+        print("[FAILED] Could not locate Google Drive or Colab downloads directory.")
         print("   Please specify using: python scripts/sync_colab_results.py --source /path/to/drive_folder")
         sys.exit(1)
 

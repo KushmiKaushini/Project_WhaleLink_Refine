@@ -1,4 +1,4 @@
-# 📓 GOOGLE COLAB MODEL TRAINING & EXECUTION GUIDE
+# GOOGLE COLAB MODEL TRAINING & EXECUTION GUIDE
 ## Project WhaleLink — SBBWD Deep Learning & Inference Guide (Phase 3)
 
 ---
@@ -77,8 +77,8 @@ The `notebooks/` folder contains four structured notebooks:
 
 ### Step 2: Open Notebook & Select GPU
 1. Navigate to `notebooks/WhaleLink_Phase3_Colab_Master.ipynb` in Google Drive.
-2. Right-click and choose **Open with ➔ Google Colaboratory**.
-3. In Colab menu, go to: **Runtime ➔ Change runtime type**.
+2. Right-click and choose **Open with -> Google Colaboratory**.
+3. In Colab menu, go to: **Runtime -> Change runtime type**.
 4. Set **Hardware accelerator** to **T4 GPU** (or A100 GPU if using Colab Pro) and click **Save**.
 
 ### Step 3: Mount Google Drive

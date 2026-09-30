@@ -95,7 +95,7 @@ def generate_baseline_ais_traffic(n_records=3500, bbox=None, seed=42):
     DATA_AIS_DIR.mkdir(parents=True, exist_ok=True)
     out_csv = DATA_AIS_DIR / "ais_vessels_southern_srilanka.csv"
     df.to_csv(out_csv, index=False)
-    print(f"[✔] Generated {len(df)} realistic AIS vessel records: {out_csv}")
+    print(f"[[OK]] Generated {len(df)} realistic AIS vessel records: {out_csv}")
     return df
 
 
@@ -129,7 +129,7 @@ def load_whale_detections(geojson_path=None):
                 if geom.get("type") == "Point":
                     coords.append(geom.get("coordinates"))
             if coords:
-                print(f"[✔] Loaded {len(coords)} detected whale points from {target_p.name}")
+                print(f"[[OK]] Loaded {len(coords)} detected whale points from {target_p.name}")
                 return np.array(coords)
         except Exception as e:
             print(f"[-] Error reading {target_p}: {e}")
@@ -217,7 +217,7 @@ def save_geotiff(surface, bbox, output_path):
         transform=transform
     ) as dst:
         dst.write(np.flipud(surface), 1)
-    print(f"[✔] GeoTIFF exported: {output_path}")
+    print(f"[[OK]] GeoTIFF exported: {output_path}")
 
 
 def evaluate_tss_lane_risk(risk_surface, bbox):
@@ -322,7 +322,7 @@ def generate_cartographic_maps(vessel_kde, whale_kde, risk_surface, bbox, tss_st
     plt.tight_layout()
     plt.savefig(map_p1, dpi=300, facecolor=fig.get_facecolor(), edgecolor='none')
     plt.close()
-    print(f"[✔] Publication Risk Map (300 DPI) saved to: {map_p1}")
+    print(f"[[OK]] Publication Risk Map (300 DPI) saved to: {map_p1}")
     
     # -------------------------------------------------------------
     # FIGURE 2: Multi-Layer Comparative Stack (Vessels | Whales | Risk)
@@ -351,7 +351,7 @@ def generate_cartographic_maps(vessel_kde, whale_kde, risk_surface, bbox, tss_st
     plt.tight_layout()
     plt.savefig(map_p2, dpi=300, facecolor=fig2.get_facecolor(), edgecolor='none')
     plt.close()
-    print(f"[✔] Multi-layer Comparative Stack saved to: {map_p2}")
+    print(f"[[OK]] Multi-layer Comparative Stack saved to: {map_p2}")
 
 
 def export_risk_geojson(risk_surface, bbox, output_path):
@@ -415,7 +415,7 @@ def export_risk_geojson(risk_surface, bbox, output_path):
     
     with open(output_path, "w") as f:
         json.dump(geojson_doc, f, indent=2)
-    print(f"[✔] Collision Risk Zones GeoJSON exported: {output_path} ({len(features)} sectors)")
+    print(f"[[OK]] Collision Risk Zones GeoJSON exported: {output_path} ({len(features)} sectors)")
 
 
 def run_spatial_risk_analysis(ais_path=None, whale_geojson=None, bbox=None):
@@ -428,7 +428,7 @@ def run_spatial_risk_analysis(ais_path=None, whale_geojson=None, bbox=None):
 
     study_bbox = bbox or DEFAULT_BBOX
     print("=" * 70)
-    print("🗺️ Project WhaleLink — Phase 4: AIS & SBBWD Spatial Risk Overlay Engine")
+    print(" Project WhaleLink — Phase 4: AIS & SBBWD Spatial Risk Overlay Engine")
     print(f"Study Area: Lon [{study_bbox[0]}, {study_bbox[2]}] | Lat [{study_bbox[1]}, {study_bbox[3]}]")
     print("=" * 70)
 
@@ -465,7 +465,7 @@ def run_spatial_risk_analysis(ais_path=None, whale_geojson=None, bbox=None):
     print("\n---------------- TSS Shipping Corridor Risk Evaluation ----------------")
     print(f"  Current IMO TSS Lane Mean Risk      : {tss_stats['Current_TSS_Mean_Risk']}")
     print(f"  Proposed 15nm South Lane Mean Risk  : {tss_stats['Proposed_15nm_South_Mean_Risk']}")
-    print(f"  Estimated Collision Risk Reduction   : {tss_stats['Risk_Reduction_Percentage']}% 📉")
+    print(f"  Estimated Collision Risk Reduction   : {tss_stats['Risk_Reduction_Percentage']}% ")
     print("----------------------------------------------------------------------")
 
     # 7. Export CSV Summary
@@ -480,7 +480,7 @@ def run_spatial_risk_analysis(ais_path=None, whale_geojson=None, bbox=None):
     }])
     summary_csv = METRICS_DIR / "spatial_risk_summary.csv"
     summary_df.to_csv(summary_csv, index=False)
-    print(f"[✔] Spatial Risk Summary Metrics saved to: {summary_csv}")
+    print(f"[[OK]] Spatial Risk Summary Metrics saved to: {summary_csv}")
 
     # 8. Export GeoJSON Risk Zones
     risk_geojson_p = GEOJSON_DIR / "collision_risk_zones.geojson"
@@ -490,7 +490,7 @@ def run_spatial_risk_analysis(ais_path=None, whale_geojson=None, bbox=None):
     generate_cartographic_maps(vessel_kde, whale_kde, risk_surface, study_bbox, tss_stats)
 
     print("\n" + "=" * 70)
-    print("🎉 PHASE 4 SPATIAL RISK OVERLAY ENGINE EXECUTION COMPLETED!")
+    print(" PHASE 4 SPATIAL RISK OVERLAY ENGINE EXECUTION COMPLETED!")
     print("=" * 70)
     return risk_surface, tss_stats
 

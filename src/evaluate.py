@@ -56,7 +56,7 @@ def evaluate_model(weights_path, data_yaml, split="test", imgsz=640, batch=16,
     PRED_DIR.mkdir(parents=True, exist_ok=True)
 
     print(f"==================================================")
-    print(f"🐋 Project WhaleLink — Evaluating Model")
+    print(f" Project WhaleLink — Evaluating Model")
     print(f"Weights: {weights_path}")
     print(f"Split: {split} | ImgSz: {imgsz} | Conf: {conf} | IoU: {iou}")
     print(f"==================================================")
@@ -139,7 +139,7 @@ def evaluate_model(weights_path, data_yaml, split="test", imgsz=640, batch=16,
         existing_df = pd.read_csv(csv_file)
         df = pd.concat([existing_df, df], ignore_index=True)
     df.to_csv(csv_file, index=False)
-    print(f"[✔] Metrics saved to: {csv_file}")
+    print(f"[[OK]] Metrics saved to: {csv_file}")
 
     return results_dict
 
@@ -175,7 +175,7 @@ def run_confidence_sweep(weights_path, data_yaml, split="test", device=""):
     sweep_df = pd.DataFrame(sweep_results)
     sweep_path = OUTPUTS_DIR / "confidence_sensitivity_sweep.csv"
     sweep_df.to_csv(sweep_path, index=False)
-    print(f"[✔] Confidence sensitivity sweep saved to {sweep_path}")
+    print(f"[[OK]] Confidence sensitivity sweep saved to {sweep_path}")
     print(sweep_df)
     return sweep_df
 

@@ -35,12 +35,13 @@ from train import train_model
 from evaluate import evaluate_model, run_confidence_sweep
 from infer_raw import run_advanced_inference
 from gee_downloader import fetch_latest_sentinel2_scene
+from spatial_risk import run_spatial_risk_analysis
 
 
 def setup_workspace():
-    for d in [METRICS_DIR, GEOJSON_DIR, PRED_DIR / "baseline", PRED_DIR / "augmented", RUNS_DIR, RAW_DIR]:
+    for d in [METRICS_DIR, GEOJSON_DIR, OUTPUTS_DIR / "maps", PRED_DIR / "baseline", PRED_DIR / "augmented", RUNS_DIR, RAW_DIR]:
         d.mkdir(parents=True, exist_ok=True)
-    print("[✔] Workspace directory structure verified.")
+    print("[[OK]] Workspace directory structure verified.")
 
 
 def run_on_demand_gee_pipeline(weights_path=None, max_cloud=15):
@@ -48,7 +49,7 @@ def run_on_demand_gee_pipeline(weights_path=None, max_cloud=15):
     Sprint 3.4 (Option A): Fetches newest Sentinel-2 scene from GEE and runs SAHI inference.
     """
     print("=" * 75)
-    print("🛰️ SPRINT 3.4: NEAR REAL-TIME GEE SATELLITE INGESTION & INFERENCE (OPTION A)")
+    print(" SPRINT 3.4: NEAR REAL-TIME GEE SATELLITE INGESTION & INFERENCE (OPTION A)")
     print("=" * 75)
     
     # 1. Fetch latest scene from GEE
@@ -82,7 +83,7 @@ def run_on_demand_gee_pipeline(weights_path=None, max_cloud=15):
     )
     
     print("\n" + "=" * 75)
-    print("✅ ON-DEMAND LIVE SATELLITE INGESTION & INFERENCE COMPLETED!")
+    print("[SUCCESS] ON-DEMAND LIVE SATELLITE INGESTION & INFERENCE COMPLETED!")
     print(f"Latest Scene: {saved_path.name} (Acquired: {meta.get('datetime')})")
     print(f"Total Verified Detections: {len(detections)}")
     print(f"GeoJSON Layer: {GEOJSON_DIR / 'whale_detections.geojson'}")
@@ -91,7 +92,7 @@ def run_on_demand_gee_pipeline(weights_path=None, max_cloud=15):
 
 def run_full_pipeline():
     print("=" * 75)
-    print("🐋 PROJECT WHALELINK — ADVANCED PHASE 3 MODEL PIPELINE")
+    print(" PROJECT WHALELINK — ADVANCED PHASE 3 MODEL PIPELINE")
     print("=" * 75)
     setup_workspace()
 
@@ -193,7 +194,7 @@ def run_full_pipeline():
     ])
     ablation_path = METRICS_DIR / "ablation_study.csv"
     ablation_df.to_csv(ablation_path, index=False)
-    print(f"[✔] Ablation study saved: {ablation_path}")
+    print(f"[[OK]] Ablation study saved: {ablation_path}")
     print(ablation_df.to_string())
 
     # ---------------------------------------------------------
@@ -212,6 +213,8 @@ def run_full_pipeline():
     # ---------------------------------------------------------
     # 5. SPRINT 3.3: SAHI & Morphometric Raw GeoTIFF Inference
     # ---------------------------------------------------------
+    # 5. SPRINT 3.3: SAHI & Morphometric Raw GeoTIFF Inference
+    # ---------------------------------------------------------
     print("\n" + "=" * 55)
     print("▶ STEP 5: SAHI Sliding-Window Inference on 731 Raw Scenes")
     print("=" * 55)
@@ -226,12 +229,26 @@ def run_full_pipeline():
         save_crops=True
     )
 
+    # ---------------------------------------------------------
+    # 6. PHASE 4: AIS Vessel Density & Spatial Collision Risk
+    # ---------------------------------------------------------
+    print("\n" + "=" * 55)
+    print("▶ STEP 6: AIS Vessel Density & Spatial Risk Overlay (Phase 4)")
+    print("=" * 55)
+    
+    whale_geojson = GEOJSON_DIR / "whale_detections.geojson"
+    risk_surface, tss_stats = run_spatial_risk_analysis(
+        whale_geojson=str(whale_geojson) if whale_geojson.exists() else None
+    )
+
     print("\n" + "=" * 75)
-    print("🎉 ADVANCED PHASE 3 EXECUTION COMPLETE!")
-    print(f"Total Raw Scenes Processed: 731")
-    print(f"Verified Whale Surfacings: {len(detections)}")
-    print(f"GeoJSON Layer: {GEOJSON_DIR / 'whale_detections.geojson'}")
-    print(f"Ablation Metrics: {ablation_path}")
+    print(" FULL END-TO-END PIPELINE (PHASES 3 & 4) COMPLETE!")
+    print(f"Total Raw Scenes Processed : 731")
+    print(f"Verified Whale Surfacings  : {len(detections)}")
+    print(f"Whale Detections GeoJSON   : {whale_geojson}")
+    print(f"Ablation Metrics           : {ablation_path}")
+    print(f"Collision Risk Map         : {OUTPUTS_DIR / 'maps' / 'collision_risk_hotspots.png'}")
+    print(f"Estimated TSS Risk Drop    : {tss_stats['Risk_Reduction_Percentage']}%")
     print("=" * 75)
 
 
@@ -240,6 +257,7 @@ def parse_args():
     parser.add_argument("--fetch-latest", action="store_true", help="Sprint 3.4 (Option A): Query GEE, download latest Sentinel-2 scene, and run SAHI inference")
     parser.add_argument("--max_cloud", type=int, default=15, help="Max cloud percentage for GEE live ingestion")
     parser.add_argument("--weights", type=str, default=None, help="Path to custom model weights")
+    parser.add_argument("--spatial-risk", action="store_true", help="Phase 4: Run AIS vessel density & spatial risk analysis independently")
     return parser.parse_args()
 
 
@@ -249,6 +267,8 @@ def main():
     
     if args.fetch_latest:
         run_on_demand_gee_pipeline(weights_path=args.weights, max_cloud=args.max_cloud)
+    elif args.spatial_risk:
+        run_spatial_risk_analysis()
     else:
         run_full_pipeline()
 

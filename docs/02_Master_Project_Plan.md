@@ -1,4 +1,4 @@
-# 🗺️ MASTER PROJECT PLAN (DEVELOPMENT PHASE)
+# MASTER PROJECT PLAN (DEVELOPMENT PHASE)
 ## Project WhaleLink — SBBWD Research & Engineering Roadmap
 
 ---
@@ -17,10 +17,10 @@
 
 ```mermaid
 flowchart LR
-    P1["Phase 1: Foundation\n(Literature & Setup)\n🟢 COMPLETED"] --> P2["Phase 2: Data Curation\n(4.4k YOLO + 731 Raw)\n🟢 COMPLETED"]
-    P2 --> P3["Phase 3: Model Dev\n(YOLOv8 Training & Eval)\n🟡 ACTIVE SPRINT"]
-    P3 --> P4["Phase 4: Spatial Analysis\n(AIS Overlay & QGIS)\n🔴 UPCOMING"]
-    P4 --> P5["Phase 5: Evaluation\n(Report & Submission)\n🔴 UPCOMING"]
+    P1["Phase 1: Foundation\n(Literature & Setup)\n[DONE] COMPLETED"] --> P2["Phase 2: Data Curation\n(4.4k YOLO + 731 Raw)\n[DONE] COMPLETED"]
+    P2 --> P3["Phase 3: Model Dev\n(YOLOv8 Training & Eval)\n[IN PROGRESS] ACTIVE SPRINT"]
+    P3 --> P4["Phase 4: Spatial Analysis\n(AIS Overlay & QGIS)\n[CRITICAL] UPCOMING"]
+    P4 --> P5["Phase 5: Evaluation\n(Report & Submission)\n[CRITICAL] UPCOMING"]
 
     style P1 fill:#d4edda,stroke:#28a745,color:#155724
     style P2 fill:#d4edda,stroke:#28a745,color:#155724
@@ -33,7 +33,7 @@ flowchart LR
 
 ## 2. Active Development Phase Sprints (Phase 3 & Phase 4)
 
-### 🚀 Sprint 3.1 — Environment Setup & Baseline Model Training (Week 5)
+### Sprint 3.1 — Environment Setup & Baseline Model Training (Week 5)
 
 **Goal:** Establish reproducible pipeline and obtain baseline detection metrics on 4,478 dataset images.
 
@@ -47,7 +47,7 @@ flowchart LR
 
 ---
 
-### 🔬 Sprint 3.2 — Augmentation & Hyperparameter Ablation (Week 6)
+### Sprint 3.2 — Augmentation & Hyperparameter Ablation (Week 6)
 
 **Goal:** Optimize model robustness against marine environmental noise (glare, wave crests, turbidity).
 
@@ -60,7 +60,7 @@ flowchart LR
 
 ---
 
-### 🛰️ Sprint 3.3 — Batch Inference on 731 Raw Satellite Scenes (Week 7)
+### Sprint 3.3 — Batch Inference on 731 Raw Satellite Scenes (Week 7)
 
 **Goal:** Apply optimal model to unlabelled multi-temporal GeoTIFF scenes (`data/raw/`).
 
@@ -73,7 +73,7 @@ flowchart LR
 
 ---
 
-### 🌐 Sprint 3.4 — Near Real-Time GEE Satellite Ingestion & On-Demand Inference (Option A) (Week 7–8)
+### Sprint 3.4 — Near Real-Time GEE Satellite Ingestion & On-Demand Inference (Option A) (Week 7–8)
 
 **Goal:** Implement automated on-demand ingestion of newest Copernicus Sentinel-2 Level-2A imagery via Google Earth Engine and execute real-time SAHI detection.
 
@@ -86,7 +86,7 @@ flowchart LR
 
 ---
 
-### 🗺️ Sprint 4.1 — AIS Vessel Density Mapping & Spatial Overlay (Week 8–9)
+### Sprint 4.1 — AIS Vessel Density Mapping & Spatial Overlay (Week 8–9)
 
 **Goal:** Integrate vessel traffic data with model-detected whale coordinates in QGIS.
 
@@ -100,7 +100,7 @@ flowchart LR
 
 ---
 
-### 📝 Sprint 5.1 — Evaluation, Critical Synthesis & Submission (Week 10–12)
+### Sprint 5.1 — Evaluation, Critical Synthesis & Submission (Week 10–12)
 
 **Goal:** Document academic findings, address limitations, and finalize graduation submission.
 
@@ -117,16 +117,16 @@ flowchart LR
 
 | Work Stream / Sprint | W1 | W2 | W3 | W4 | W5 | W6 | W7 | W8 | W9 | W10 | W11 | W12 | Status |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **Literature Review & Setup** | 🟩 | 🟩 | | | | | | | | | | | **COMPLETED** |
-| **Satellite & AIS Data Collection** | | | 🟩 | 🟩 | | | | | | | | | **COMPLETED** |
-| **Data Annotation (4,478 dataset)** | | | | 🟩 | | | | | | | | | **COMPLETED** |
-| **Sprint 3.1: Baseline YOLOv8 Training** | | | | | 🟨 | | | | | | | | **CURRENT** |
-| **Sprint 3.2: Augmentation & Tuning** | | | | | | 🟨 | | | | | | | **UPCOMING** |
-| **Sprint 3.3: Raw 731 Scene Inference** | | | | | | | 🟨 | | | | | | **UPCOMING** |
-| **Sprint 4.1: AIS Processing & KDE** | | | | | | | | 🟥 | | | | | **PLANNED** |
-| **Sprint 4.2: QGIS Spatial Risk Overlay** | | | | | | | | | 🟥 | | | | **PLANNED** |
-| **Sprint 5.1: Limitations & Discussion** | | | | | | | | | | 🟥 | | | **PLANNED** |
-| **Sprint 5.2: Final Report & Review** | | | | | | | | | | | 🟥 | 🟥 | **PLANNED** |
+| **Literature Review & Setup** | [PASS] | [PASS] | | | | | | | | | | | **COMPLETED** |
+| **Satellite & AIS Data Collection** | | | [PASS] | [PASS] | | | | | | | | | **COMPLETED** |
+| **Data Annotation (4,478 dataset)** | | | | [PASS] | | | | | | | | | **COMPLETED** |
+| **Sprint 3.1: Baseline YOLOv8 Training** | | | | | [WARN] | | | | | | | | **CURRENT** |
+| **Sprint 3.2: Augmentation & Tuning** | | | | | | [WARN] | | | | | | | **UPCOMING** |
+| **Sprint 3.3: Raw 731 Scene Inference** | | | | | | | [WARN] | | | | | | **UPCOMING** |
+| **Sprint 4.1: AIS Processing & KDE** | | | | | | | | [FAIL] | | | | | **PLANNED** |
+| **Sprint 4.2: QGIS Spatial Risk Overlay** | | | | | | | | | [FAIL] | | | | **PLANNED** |
+| **Sprint 5.1: Limitations & Discussion** | | | | | | | | | | [FAIL] | | | **PLANNED** |
+| **Sprint 5.2: Final Report & Review** | | | | | | | | | | | [FAIL] | [FAIL] | **PLANNED** |
 
 ---
 

@@ -83,19 +83,19 @@ def is_gee_available():
 def authenticate_gee(auth_mode=None):
     """Triggers interactive browser OAuth login for Earth Engine."""
     if not is_gee_available():
-        print("❌ 'earthengine-api' is not installed. Please run: pip install earthengine-api")
+        print("[FAILED] 'earthengine-api' is not installed. Please run: pip install earthengine-api")
         return False
     import ee
     try:
-        print("\n🔑 Launching Google Earth Engine authentication in your browser...")
+        print("\n Launching Google Earth Engine authentication in your browser...")
         if auth_mode:
             ee.Authenticate(auth_mode=auth_mode)
         else:
             ee.Authenticate()
-        print("✅ Authentication successful! Tokens saved.")
+        print("[SUCCESS] Authentication successful! Tokens saved.")
         return True
     except Exception as e:
-        print(f"❌ Authentication failed: {e}")
+        print(f"[FAILED] Authentication failed: {e}")
         return False
 
 
@@ -113,7 +113,7 @@ def connect_gee(project_id=None, service_account_email=None, service_account_key
     """
     if not is_gee_available():
         msg = (
-            "❌ 'earthengine-api' is not installed in the environment.\n"
+            "[FAILED] 'earthengine-api' is not installed in the environment.\n"
             "   Install via: pip install earthengine-api"
         )
         return None, False, msg
@@ -148,47 +148,47 @@ def connect_gee(project_id=None, service_account_email=None, service_account_key
                 ee.Initialize(credentials=credentials, project=project)
             else:
                 ee.Initialize(credentials=credentials)
-            msg = f"✅ Authenticated via Service Account: {sa_email or 'from key file'} (Project: {project or 'default'})"
+            msg = f"[SUCCESS] Authenticated via Service Account: {sa_email or 'from key file'} (Project: {project or 'default'})"
             return ee, True, msg
         else:
             # Interactive / User Token Authentication
             print(f"[*] Initializing Earth Engine with User Credentials (Project: {project or 'default'})...")
             if project:
                 ee.Initialize(project=project)
-                msg = f"✅ GEE Initialized successfully with Cloud Project: '{project}'"
+                msg = f"[SUCCESS] GEE Initialized successfully with Cloud Project: '{project}'"
             else:
                 ee.Initialize()
-                msg = "✅ GEE Initialized successfully with default Cloud Project."
+                msg = "[SUCCESS] GEE Initialized successfully with default Cloud Project."
             return ee, True, msg
 
     except ee.EEException as e:
         err_str = str(e)
         if "serviceUsageConsumer" in err_str or "serviceusage.services.use" in err_str:
             auth_msg = (
-                f"⚠️ Service Account Permission Missing in Google Cloud!\n"
+                f"WARNING: Service Account Permission Missing in Google Cloud!\n"
                 f"   The service account needs the 'Service Usage Consumer' role in project '{project}'.\n"
-                f"   👉 Fix: Visit https://console.cloud.google.com/iam-admin/iam?project={project}\n"
+                f"    Fix: Visit https://console.cloud.google.com/iam-admin/iam?project={project}\n"
                 f"   1. Click Edit on {sa_email}\n"
                 f"   2. Add Role: 'Service Usage Consumer' & 'Earth Engine Resource Viewer'\n"
                 f"   3. Click Save and wait 1 minute for propagation."
             )
         elif "Please authorize access" in err_str or "no credentials" in err_str.lower():
             auth_msg = (
-                f"⚠️ GEE Authentication required!\n"
+                f"WARNING: GEE Authentication required!\n"
                 f"   Run: python -m src.gee_connector --auth\n"
                 f"   Or run in terminal: earthengine authenticate"
             )
         elif "project" in err_str.lower():
             auth_msg = (
-                f"⚠️ GEE Project Configuration error: {err_str}\n"
+                f"WARNING: GEE Project Configuration error: {err_str}\n"
                 f"   Ensure you have created/selected a Google Cloud Project in .env:\n"
                 f"   EARTHENGINE_PROJECT=whalelink"
             )
         else:
-            auth_msg = f"⚠️ GEE Initialization Error: {err_str}"
+            auth_msg = f"WARNING: GEE Initialization Error: {err_str}"
         return ee, False, auth_msg
     except Exception as e:
-        return ee, False, f"❌ Failed to connect to GEE: {str(e)}"
+        return ee, False, f"[FAIL] to connect to GEE: {str(e)}"
 
 
 def get_study_area(ee, bbox=None):
@@ -258,7 +258,7 @@ def parse_args():
 def main():
     args = parse_args()
     print("=" * 60)
-    print("🐋 Project WhaleLink — Google Earth Engine (GEE) Connector")
+    print(" Project WhaleLink — Google Earth Engine (GEE) Connector")
     print("=" * 60)
 
     if args.auth:
@@ -285,7 +285,7 @@ def main():
             max_cloud=args.max_cloud
         )
         info = get_collection_info(ee, s2_coll)
-        print(f"[✔] Available Sentinel-2 Scenes Found: {info['count']}")
+        print(f"[[OK]] Available Sentinel-2 Scenes Found: {info['count']}")
         if info['sample_dates']:
             print(f"[*] Sample Acquisition Dates: {', '.join(info['sample_dates'])}")
     except Exception as e:

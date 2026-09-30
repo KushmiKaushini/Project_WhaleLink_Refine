@@ -1,4 +1,4 @@
-# 🖥️ WEB UI SPECIFICATION: PROJECT WHALELINK DASHBOARD
+# WEB UI SPECIFICATION: PROJECT WHALELINK DASHBOARD
 ## Project WhaleLink — SBBWD Analytics & Monitoring Interface
 
 ---
@@ -474,7 +474,7 @@ export default {
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │  AppHeader (sticky, h-16, bg-ocean-900 border-b)            │
-│  🐋 Project WhaleLink    [Phase Badge]   [Institution]       │
+│   Project WhaleLink    [Phase Badge]   [Institution]       │
 ├────────────────┬────────────────────────────────────────────┤
 │  Sidebar       │  <Outlet /> — Active Page Component         │
 │  w-56          │                                             │
@@ -760,10 +760,10 @@ export default defineConfig({
 
 | Browser | Minimum Version | Support Level |
 |---|---|---|
-| Google Chrome | 100+ | ✅ Full |
-| Mozilla Firefox | 95+ | ✅ Full |
-| Microsoft Edge | 100+ | ✅ Full |
-| Safari | 15.4+ | ✅ Full (requires `useId` polyfill for Radix UI on 15.3) |
+| Google Chrome | 100+ | [SUCCESS] Full |
+| Mozilla Firefox | 95+ | [SUCCESS] Full |
+| Microsoft Edge | 100+ | [SUCCESS] Full |
+| Safari | 15.4+ | [SUCCESS] Full (requires `useId` polyfill for Radix UI on 15.3) |
 
 ### 9.4 Performance Targets
 
@@ -866,14 +866,14 @@ jobs:
 
 | Feature | Description | Priority | Phase |
 |---|---|---|---|
-| **CSV File Drop** | Drag-and-drop `results.csv` → live chart update via Papa Parse | 🔴 High | Sprint 3.2 |
-| **GeoJSON Upload** | Upload `whale_detections.geojson` directly in the map panel | 🔴 High | Sprint 4.1 |
-| **Dark/Light Toggle** | Tailwind `dark:` class toggled via Zustand + `localStorage` | 🟡 Medium | Sprint 3.2 |
-| **Export PDF** | `window.print()` styled print stylesheet for academic report | 🟡 Medium | Sprint 4.2 |
-| **Experiment Filter** | Checkbox group to show/hide individual experiment series on charts | 🟡 Medium | Sprint 3.2 |
-| **Risk Map Animation** | Animate AIS heatmap over time using temporal slider | 🟢 Low | Sprint 5.1 |
-| **Flask/FastAPI Backend** | REST API serving live inference on uploaded satellite images | 🟢 Low | Post-thesis |
-| **Internationalization** | `react-i18next` for Sinhala/English language toggle | 🟢 Low | Post-thesis |
+| **CSV File Drop** | Drag-and-drop `results.csv` → live chart update via Papa Parse | [HIGH] | Sprint 3.2 |
+| **GeoJSON Upload** | Upload `whale_detections.geojson` directly in the map panel | [HIGH] | Sprint 4.1 |
+| **Dark/Light Toggle** | Tailwind `dark:` class toggled via Zustand + `localStorage` | [IN PROGRESS] Medium | Sprint 3.2 |
+| **Export PDF** | `window.print()` styled print stylesheet for academic report | [IN PROGRESS] Medium | Sprint 4.2 |
+| **Experiment Filter** | Checkbox group to show/hide individual experiment series on charts | [IN PROGRESS] Medium | Sprint 3.2 |
+| **Risk Map Animation** | Animate AIS heatmap over time using temporal slider | [DONE] Low | Sprint 5.1 |
+| **Flask/FastAPI Backend** | REST API serving live inference on uploaded satellite images | [DONE] Low | Post-thesis |
+| **Internationalization** | `react-i18next` for Sinhala/English language toggle | [DONE] Low | Post-thesis |
 
 ---
 
@@ -881,19 +881,19 @@ jobs:
 
 | # | Check | Tooling | Status |
 |---|---|---|---|
-| QA-01 | TypeScript compiles with zero errors | `tsc --noEmit` | ☐ |
-| QA-02 | No ESLint violations | `eslint src/` | ☐ |
-| QA-03 | All 5 routes render without console errors | Browser DevTools | ☐ |
-| QA-04 | Leaflet map loads and tile layer visible | MapPage visual check | ☐ |
-| QA-05 | All 6 Recharts line charts render correctly | MetricsPage visual check | ☐ |
-| QA-06 | Ablation table best-cell highlighting correct | AblationPage visual check | ☐ |
-| QA-07 | Zustand store populates from mock data on load | React DevTools | ☐ |
-| QA-08 | CSV drop → chart updates without page reload | Integration test | ☐ |
-| QA-09 | Responsive layout at 375px, 768px, 1440px widths | Browser responsive mode | ☐ |
-| QA-10 | Map marker popups render correct detection data | Click each marker | ☐ |
-| QA-11 | WCAG 2.1 AA colour contrast (shadcn/ui Radix baseline) | Axe DevTools | ☐ |
-| QA-12 | Production build `npm run build` completes cleanly | Terminal output | ☐ |
-| QA-13 | GitHub Pages deployment accessible via public URL | Browser | ☐ |
+| QA-01 | TypeScript compiles with zero errors | `tsc --noEmit` | [ ] |
+| QA-02 | No ESLint violations | `eslint src/` | [ ] |
+| QA-03 | All 5 routes render without console errors | Browser DevTools | [ ] |
+| QA-04 | Leaflet map loads and tile layer visible | MapPage visual check | [ ] |
+| QA-05 | All 6 Recharts line charts render correctly | MetricsPage visual check | [ ] |
+| QA-06 | Ablation table best-cell highlighting correct | AblationPage visual check | [ ] |
+| QA-07 | Zustand store populates from mock data on load | React DevTools | [ ] |
+| QA-08 | CSV drop → chart updates without page reload | Integration test | [ ] |
+| QA-09 | Responsive layout at 375px, 768px, 1440px widths | Browser responsive mode | [ ] |
+| QA-10 | Map marker popups render correct detection data | Click each marker | [ ] |
+| QA-11 | WCAG 2.1 AA colour contrast (shadcn/ui Radix baseline) | Axe DevTools | [ ] |
+| QA-12 | Production build `npm run build` completes cleanly | Terminal output | [ ] |
+| QA-13 | GitHub Pages deployment accessible via public URL | Browser | [ ] |
 
 ---
 

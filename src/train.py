@@ -61,7 +61,7 @@ def get_device(requested_device=""):
 def train_model(args):
     device = get_device(args.device)
     print("==================================================")
-    print(f"🐋 Project WhaleLink — Training: {args.name}")
+    print(f" Project WhaleLink — Training: {args.name}")
     print(f"Architecture: {args.model} | Epochs: {args.epochs} | Batch: {args.batch} | ImgSz: {args.imgsz}")
     print(f"Device: {device} | Marine Augmentations: {args.marine_augment}")
     print("==================================================")
@@ -110,7 +110,7 @@ def train_model(args):
     run_dir = Path(args.project) / args.name
     best_weights = run_dir / "weights" / "best.pt"
 
-    print(f"\n[✔] Training successfully completed for {args.name}")
+    print(f"\n[[OK]] Training successfully completed for {args.name}")
     print(f"[*] Optimal weights saved: {best_weights}")
     return model, results, run_dir
 

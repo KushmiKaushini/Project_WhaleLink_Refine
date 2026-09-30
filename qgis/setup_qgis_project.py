@@ -83,7 +83,7 @@ def generate_shipping_corridors_geojson():
     out_p = QGIS_DIR / "shipping_corridors.geojson"
     with open(out_p, "w") as f:
         json.dump(corridors, f, indent=2)
-    print(f"[✔] Shipping Corridors GeoJSON generated: {out_p}")
+    print(f"[[OK]] Shipping Corridors GeoJSON generated: {out_p}")
     return out_p
 
 
@@ -130,7 +130,7 @@ def generate_coastline_landmarks_geojson():
     out_p = QGIS_DIR / "coastline_landmarks.geojson"
     with open(out_p, "w") as f:
         json.dump(landmarks, f, indent=2)
-    print(f"[✔] Coastline Landmarks GeoJSON generated: {out_p}")
+    print(f"[[OK]] Coastline Landmarks GeoJSON generated: {out_p}")
     return out_p
 
 
@@ -241,20 +241,20 @@ def build_qgis_project_xml(shipping_p, landmarks_p):
     project_p = QGIS_DIR / "whale_risk_analysis.qgs"
     with open(project_p, "w", encoding="utf-8") as f:
         f.write(qgs_content)
-    print(f"[✔] QGIS Project File created: {project_p}")
+    print(f"[[OK]] QGIS Project File created: {project_p}")
     return project_p
 
 
 def generate_qgis_readme():
     """Generates markdown instructions for working with the QGIS project."""
-    readme_content = """# 🗺️ QGIS Workspace: Project WhaleLink Spatial Risk Analysis
+    readme_content = """#  QGIS Workspace: Project WhaleLink Spatial Risk Analysis
 
 ## Overview
 This directory contains the automated **QGIS 3.x Workspace** and vector layers for evaluating **Satellite-Based Blue Whale Detection (SBBWD)** occurrence overlap against **Automatic Identification System (AIS)** commercial vessel traffic off Southern Sri Lanka.
 
 ---
 
-## 📂 Spatial Layers Included
+## Spatial Layers Included
 
 | Layer Name | Type | Source Path | Description |
 |---|:---:|---|---|
@@ -267,11 +267,11 @@ This directory contains the automated **QGIS 3.x Workspace** and vector layers f
 
 ---
 
-## 🚀 How to Open in QGIS
+## How to Open in QGIS
 
 ### Option 1: Direct File Open
 1. Launch **QGIS Desktop** (Version 3.22 LTS, 3.28, or later).
-2. Go to **Project ➔ Open...** (or press `Ctrl + O`).
+2. Go to **Project -> Open...** (or press `Ctrl + O`).
 3. Select `qgis/whale_risk_analysis.qgs`.
 4. All 6 vector and raster layers will load pre-configured with coordinate reference system **WGS 84 (EPSG:4326)**.
 
@@ -292,12 +292,12 @@ python qgis/setup_qgis_project.py
     out_p = QGIS_DIR / "README.md"
     with open(out_p, "w", encoding="utf-8") as f:
         f.write(readme_content)
-    print(f"[✔] QGIS Workspace README generated: {out_p}")
+    print(f"[[OK]] QGIS Workspace README generated: {out_p}")
 
 
 def main():
     print("=" * 65)
-    print("🗺️ Project WhaleLink — QGIS Master Workspace Setup (Sprint 4.2)")
+    print(" Project WhaleLink — QGIS Master Workspace Setup (Sprint 4.2)")
     print("=" * 65)
     
     QGIS_DIR.mkdir(parents=True, exist_ok=True)
@@ -312,7 +312,7 @@ def main():
     # 3. Generate README
     generate_qgis_readme()
     
-    print("\n🎉 QGIS Master Workspace configured successfully in `qgis/`!")
+    print("\n QGIS Master Workspace configured successfully in `qgis/`!")
 
 
 if __name__ == "__main__":

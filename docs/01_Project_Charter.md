@@ -1,4 +1,4 @@
-# 📋 PROJECT CHARTER (DEVELOPMENT PHASE)
+# PROJECT CHARTER (DEVELOPMENT PHASE)
 ## Project WhaleLink — Feasibility Evaluation of Satellite-Based Blue Whale Detection (SBBWD)
 
 ---
@@ -64,13 +64,13 @@ data/
 
 | # | Objective | Lifecycle Status | Phase |
 |---|---|---|---|
-| **O1** | Collect and curate localized satellite imagery | 🟢 **COMPLETED** (731 raw scenes in `data/raw`) | Phase 2 |
-| **O2** | Annotate whale instances & prepare supervised dataset | 🟢 **COMPLETED** (4,478 samples in `data/yolo_dataset`) | Phase 2 |
-| **O3** | Develop and train YOLOv8 detection models | 🟡 **INFRASTRUCTURE READY / PENDING COLAB RUN** | Phase 3 |
-| **O4** | Conduct controlled ablation & marine augmentations | 🟡 **INFRASTRUCTURE READY / PENDING COLAB RUN** | Phase 3 |
-| **O5** | Rigorous evaluation (Precision, Recall, F1, mAP@50, mAP@50-95) | 🟡 **EVAL PIPELINE READY (`src/evaluate.py`)** | Phase 3 |
-| **O6** | Spatial overlay analysis with AIS vessel traffic density | 🔴 **PENDING (W8–W9)** | Phase 4 |
-| **O7** | Critical limitation assessment & academic reporting | 🔴 **PENDING (W10–W12)** | Phase 5 |
+| **O1** | Collect and curate localized satellite imagery | [DONE] **COMPLETED** (731 raw scenes in `data/raw`) | Phase 2 |
+| **O2** | Annotate whale instances & prepare supervised dataset | [DONE] **COMPLETED** (4,478 samples in `data/yolo_dataset`) | Phase 2 |
+| **O3** | Develop and train YOLOv8 detection models | [IN PROGRESS] **INFRASTRUCTURE READY / PENDING COLAB RUN** | Phase 3 |
+| **O4** | Conduct controlled ablation & marine augmentations | [IN PROGRESS] **INFRASTRUCTURE READY / PENDING COLAB RUN** | Phase 3 |
+| **O5** | Rigorous evaluation (Precision, Recall, F1, mAP@50, mAP@50-95) | [IN PROGRESS] **EVAL PIPELINE READY (`src/evaluate.py`)** | Phase 3 |
+| **O6** | Spatial overlay analysis with AIS vessel traffic density | [CRITICAL] **PENDING (W8–W9)** | Phase 4 |
+| **O7** | Critical limitation assessment & academic reporting | [CRITICAL] **PENDING (W10–W12)** | Phase 5 |
 
 ---
 
