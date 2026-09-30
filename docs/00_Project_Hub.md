@@ -32,7 +32,8 @@
 | 9 | [🔐 **09_Environment_And_API_Setup_Guide.md**](./09_Environment_And_API_Setup_Guide.md) | Step-by-step account creation & `.env` configuration (GEE, CDSE, Roboflow, AIS, W&B) | 🟢 v1.0 |
 | 10 | [🗺️ **10_UI_Development_Master_Plan.md**](./10_UI_Development_Master_Plan.md) | Comprehensive UI development lifecycle, sprint work packages, and QA protocol | 🟢 v2.0 |
 | 11 | [🛰️ **11_Realtime_Monitoring_Platform_Master_Plan.md**](./11_Realtime_Monitoring_Platform_Master_Plan.md) | Near real-time SBBWD, AIS fusion, CPA early warning & conservation platform | 🟢 v2.0 |
-| 12 | [📓 **Google Colab Notebooks**](../notebooks/) | Interactive Colab GPU training & inference notebooks | 🟢 v1.0 |
+| 12 | [✅ **12_Realtime_Web_Development_ToDo_List.md**](./12_Realtime_Web_Development_ToDo_List.md) | Granular phase-wise implementation checklist for real-time React web platform | 🟢 v1.0 |
+| 13 | [📓 **Google Colab Notebooks**](../notebooks/) | Interactive Colab GPU training & inference notebooks | 🟢 v1.0 |
 | — | [🌐 **Dashboard (Web UI)**](../dashboard/index.html) | Interactive browser dashboard — Detection Map, Metrics, Risk Analysis, Ablation Study | 🟢 v2.0 |
 
 ---
