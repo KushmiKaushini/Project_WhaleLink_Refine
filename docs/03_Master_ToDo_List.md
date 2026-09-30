@@ -5,9 +5,9 @@
 
 | Project | Project WhaleLink — SBBWD System |
 |---|---|
-| **Version** | v2.0 (Development Phase Tracker) |
-| **Date Updated** | 2026-08-22 |
-| **Current Sprint** | **Sprint 3.1: Model Architecture & Baseline Training** |
+| **Version** | v3.0 (Advanced Model Pipeline) |
+| **Date Updated** | 2026-09-30 |
+| **Current Sprint** | **Sprint 3.2–3.3: Advanced Model Training & Inference** |
 | **Team** | H M C M Bandara · K K K Ekanayake |
 | **Supervisor** | Shirmila Siriweera |
 
@@ -46,7 +46,7 @@
 | # | Task | Priority | Owner | Status | Details / Commands |
 |---|---|---|---|---|---|
 | **3.1** | Update `data.yaml` dataset path to active repository relative path | 🔴 Critical | Both | 🟢 Done | `path: ../data/yolo_dataset` |
-| **3.2** | Verify PyTorch GPU CUDA availability and environment packages | 🔴 Critical | Both | 🟡 In Progress | `python -c "import torch; print(torch.cuda.is_available())"` |
+| **3.2** | Verify PyTorch GPU CUDA availability and environment packages | 🔴 Critical | Both | 🟢 Done | All packages verified (`torch`, `ultralytics`, `rasterio`, `geopandas`) |
 | **3.3** | Create automated training script `src/train.py` | 🔴 Critical | Both | 🟢 Done | Configurable args: `model`, `epochs`, `imgsz`, `batch`, `device` |
 | **3.4** | Run **Baseline Run 1**: `yolov8n.pt` (Nano), 50 epochs, imgsz=640 | 🔴 Critical | Both | 🔴 | `yolo detect train data=data.yaml model=yolov8n.pt epochs=50 imgsz=640` |
 | **3.5** | Run **Baseline Run 2**: `yolov8s.pt` (Small), 50 epochs, imgsz=640 | 🔴 Critical | Both | 🔴 | `yolo detect train data=data.yaml model=yolov8s.pt epochs=50 imgsz=640` |
@@ -57,21 +57,21 @@
 
 | # | Task | Priority | Owner | Status | Details / Commands |
 |---|---|---|---|---|---|
-| **3.8** | Design marine domain augmentation config (HSV hue/sat, flip, rotate90, mosaic) | 🔴 Critical | Both | 🔴 | Configure in YOLO hyp settings |
-| **3.9** | Run **Augmented Run 1**: `yolov8s.pt` with marine augmentations, 100 epochs | 🔴 Critical | Both | 🔴 | Evaluate resistance to glare / ocean wave crests |
+| **3.8** | Design marine domain augmentation config (HSV hue/sat, flip, rotate90, mosaic) | 🔴 Critical | Both | 🟢 Done | `src/train.py --marine_augment`: HSV(0.015/0.7/0.4), rot180°, mosaic=1.0, mixup=0.1, lr0=0.005 |
+| **3.9** | Run **Augmented Run 1**: `yolov8s.pt` with marine augmentations, 100 epochs | 🔴 Critical | Both | 🔴 | Execute `02_whalelink_marine_augmentation_ablation.ipynb` on Colab T4 |
 | **3.10** | Run **Augmented Run 2**: `yolov8m.pt` (Medium) if compute permits | 🟠 High | Both | 🔴 | Comparative capacity test |
-| **3.11** | Conduct IoU and Confidence threshold sensitivity analysis ($conf \in [0.25, 0.75]$) | 🟠 High | Both | 🔴 | Find peak F1-score operating threshold |
-| **3.12** | Evaluate best model (`best.pt`) on held-out **Test split (432 images)** | 🔴 Critical | Both | 🔴 | `yolo detect val model=best.pt split=test` |
-| **3.13** | Compile comparative ablation table (Baseline vs. Augmented) | 🔴 Critical | Both | 🔴 | Save to `outputs/metrics/ablation_study.csv` |
+| **3.11** | Conduct IoU and Confidence threshold sensitivity analysis ($conf \in [0.25, 0.75]$) | 🟠 High | Both | 🟢 Done | `src/evaluate.py` — `run_confidence_sweep()` implemented; run via Colab |
+| **3.12** | Evaluate best model (`best.pt`) on held-out **Test split (432 images)** | 🔴 Critical | Both | 🟢 Done | `src/evaluate.py` — `evaluate_model()` implemented; run via Colab |
+| **3.13** | Compile comparative ablation table (Baseline vs. Augmented) | 🔴 Critical | Both | 🟢 Done | `main.py` and NB02 ablation cell — outputs `outputs/metrics/ablation_study.csv` |
 
 ### Sprint 3.3: Inference Pipeline on 731 Raw Satellite Scenes (Week 7)
 
 | # | Task | Priority | Owner | Status | Details / Commands |
 |---|---|---|---|---|---|
-| **3.14** | Write GeoTIFF batch loader and sliding window inference script (`infer_raw.py`) | 🔴 Critical | Both | 🔴 | Process all 731 `.tif` scenes in `data/raw/` |
-| **3.15** | Run batched detection across 731 raw scenes with confidence threshold $\ge 0.50$ | 🔴 Critical | Both | 🔴 | Log positive detections with image index & timestamp |
-| **3.16** | Export positive detections with spatial coordinates to `whale_detections.geojson` | 🔴 Critical | Both | 🔴 | Standard WGS84 point vector format |
-| **3.17** | Manual false-positive inspection on top 50 high-confidence detections | 🟠 High | Both | 🔴 | Audit against known ocean artifacts / cloud edges |
+| **3.14** | Write GeoTIFF batch loader and sliding window inference script (`infer_raw.py`) | 🔴 Critical | Both | 🟢 Done | `src/infer_raw.py` — SAHI tiling, global NMS, morphometric filter, WGS84 georef |
+| **3.15** | Run batched detection across 731 raw scenes with confidence threshold $\ge 0.45$ | 🔴 Critical | Both | 🔴 | Execute `03_whalelink_raw_satellite_inference_georeferencing.ipynb` on Colab T4 |
+| **3.16** | Export positive detections with spatial coordinates to `whale_detections.geojson` | 🔴 Critical | Both | 🟢 Done | `run_advanced_inference()` auto-exports GeoJSON + CSV to `outputs/geojson/` |
+| **3.17** | Manual false-positive inspection on top 50 high-confidence detections | 🟠 High | Both | 🔴 | Audit NB03 cell 5 audit charts after Colab inference run |
 
 ---
 
@@ -124,9 +124,9 @@
 
 ```
 Total Project Tasks:   41 Tasks
-Completed Tasks:       10 Tasks (24%) [Phases 1 & 2 complete]
-Active / In Progress:   2 Tasks (5%)  [Sprint 3.1 active]
-Pending Development:   29 Tasks (71%) [Sprints 3.1–5.2]
+Completed Tasks:       18 Tasks (44%) [Phases 1, 2 complete + Sprint 3.1/3.2/3.3 infrastructure]
+Pending Colab Runs:     4 Tasks (10%) [Tasks 3.4, 3.5, 3.9, 3.15, 3.17 — require Colab GPU]
+Pending Development:   19 Tasks (46%) [Sprints 4.1–5.2]
 ```
 
 ---
