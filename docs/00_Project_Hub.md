@@ -29,7 +29,8 @@
 | 6 | [📄 **06_Research_Proposal_Horizon_Campus.pdf**](./06_Research_Proposal_Horizon_Campus.pdf) | Approved academic research proposal document | 🟢 Approved |
 | 7 | [📓 **07_Colab_Training_And_Execution_Guide.md**](./07_Colab_Training_And_Execution_Guide.md) | Complete Google Colab GPU training & execution guide | 🟢 v1.0 |
 | 8 | [🖥️ **08_Web_UI_Specification.md**](./08_Web_UI_Specification.md) | Full technical spec for the SBBWD analytics dashboard (design, panels, data schema) | 🟢 v1.0 |
-| 9 | [📓 **Google Colab Notebooks**](../notebooks/) | Interactive Colab GPU training & inference notebooks | 🟢 v1.0 |
+| 9 | [🔐 **09_Environment_And_API_Setup_Guide.md**](./09_Environment_And_API_Setup_Guide.md) | Step-by-step account creation & `.env` configuration (GEE, CDSE, Roboflow, AIS, W&B) | 🟢 v1.0 |
+| 10 | [📓 **Google Colab Notebooks**](../notebooks/) | Interactive Colab GPU training & inference notebooks | 🟢 v1.0 |
 | — | [🌐 **Dashboard (Web UI)**](../dashboard/index.html) | Interactive browser dashboard — Detection Map, Metrics, Risk Analysis, Ablation Study | 🟢 v1.0 |
 
 ---
