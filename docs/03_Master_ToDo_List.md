@@ -73,6 +73,15 @@
 | **3.16** | Export positive detections with spatial coordinates to `whale_detections.geojson` | 🔴 Critical | Both | 🟢 Done | `run_advanced_inference()` auto-exports GeoJSON + CSV to `outputs/geojson/` |
 | **3.17** | Manual false-positive inspection on top 50 high-confidence detections | 🟠 High | Both | 🔴 | Audit NB03 cell 5 audit charts after Colab inference run |
 
+### Sprint 3.4: Near Real-Time GEE Satellite Ingestion & On-Demand Inference (Option A) (Week 7–8)
+
+| # | Task | Priority | Owner | Status | Details / Commands |
+|---|---|---|---|---|---|
+| **3.18** | Implement GEE Sentinel-2 image downloader module (`src/gee_downloader.py`) | 🔴 Critical | Both | 🟢 Done | Queries latest low-cloud scene, exports RGB GeoTIFF to `data/raw/` |
+| **3.19** | Implement on-demand CLI trigger (`--fetch-latest`) in `main.py` | 🔴 Critical | Both | 🟢 Done | Chained pipeline: GEE Query → Download → SAHI Inference → GeoJSON |
+| **3.20** | Implement incremental GeoJSON updater with spatial deduplication | 🟠 High | Both | 🟢 Done | Appends new surfacing events to `whale_detections.geojson` |
+| **3.21** | Live end-to-end verification of GEE on-demand pipeline | 🟠 High | Both | 🟢 Done | Verified with active GEE service account (`whalelink`) |
+
 ---
 
 ## 🔴 UPCOMING PHASE 4 — AIS DATA PROCESSING & SPATIAL RISK OVERLAY
@@ -123,10 +132,10 @@
 ## 📊 Live Progress Summary
 
 ```
-Total Project Tasks:   41 Tasks
-Completed Tasks:       18 Tasks (44%) [Phases 1, 2 complete + Sprint 3.1/3.2/3.3 infrastructure]
-Pending Colab Runs:     4 Tasks (10%) [Tasks 3.4, 3.5, 3.9, 3.15, 3.17 — require Colab GPU]
-Pending Development:   19 Tasks (46%) [Sprints 4.1–5.2]
+Total Project Tasks:   45 Tasks
+Completed Tasks:       22 Tasks (49%) [Phases 1, 2 complete + Sprint 3.1/3.2/3.3/3.4 infrastructure]
+Pending Colab Runs:     4 Tasks (9%)  [Tasks 3.4, 3.5, 3.9, 3.15, 3.17 — require Colab GPU]
+Pending Development:   19 Tasks (42%) [Sprints 4.1–5.2]
 ```
 
 ---

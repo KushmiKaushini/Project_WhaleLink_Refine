@@ -150,13 +150,33 @@ $$\text{Risk Score} (S_i) = \text{Normalized Vessel Density} (D_i) \times \text{
 
 ---
 
-## 6. Development Directory Blueprint
+## 6. Near Real-Time GEE Satellite Ingestion Architecture (Option A)
+
+To support operational continuous monitoring beyond the static historical 731 scenes, Project WhaleLink implements **Option A: On-Demand GEE Satellite Ingestion Pipeline**.
+
+```mermaid
+flowchart LR
+    G1["Google Earth Engine\n(Sentinel-2 MSI L2A)"] -->|Query latest <15% clouds| G2["src/gee_downloader.py"]
+    G2 -->|Export 10m RGB GeoTIFF| G3["data/raw/\nwhale_GEE_LIVE_YYYYMMDD_RGB.tif"]
+    G3 -->|SAHI Sliding-Window (640px, 25% ovl)| G4["src/infer_raw.py\n(Advanced Inference Engine)"]
+    G4 -->|Morphometric Filter AR 1.8-5.8| G5["outputs/geojson/\nwhale_detections.geojson"]
+    G5 -->|Real-time Overlay| G6["QGIS / Web Dashboard Map"]
+```
+
+### Execution Trigger:
+```bash
+python main.py --fetch-latest
+```
+
+---
+
+## 7. Development Directory Blueprint
 
 ```
 Project_WhaleLink_Refine/
 │
 ├── data/
-│   ├── raw/                       ← 731 GeoTIFF multi-temporal scenes
+│   ├── raw/                       ← 731 GeoTIFF multi-temporal scenes + Live GEE scenes
 │   ├── yolo_dataset/              ← 4,478 curated samples (train/val/test)
 │   │   └── data.yaml              ← Dataset configuration
 │   └── ais/                       ← AIS vessel records (CSV / GeoPackage)
@@ -167,26 +187,30 @@ Project_WhaleLink_Refine/
 │   ├── 02_Master_Project_Plan.md
 │   ├── 03_Master_ToDo_List.md
 │   ├── 04_Risk_Register.md
-│   └── 05_Development_Phase_Specification.md
+│   ├── 05_Development_Phase_Specification.md
+│   └── 09_Environment_And_API_Setup_Guide.md
 │
 ├── src/
 │   ├── __init__.py
 │   ├── train.py                   ← Model training orchestrator
 │   ├── evaluate.py                ← Model evaluation & ablation script
-│   ├── infer_raw.py               ← Raw GeoTIFF batch inference
-│   └── spatial_risk.py            ← AIS KDE & spatial overlay analysis
+│   ├── infer_raw.py               ← Raw GeoTIFF batch inference & SAHI
+│   ├── gee_connector.py           ← Google Earth Engine API connector
+│   └── gee_downloader.py          ← Near Real-Time GEE scene downloader (Option A)
 │
 ├── runs/detect/                   ← YOLOv8 training outputs (weights, curves)
 │
 ├── outputs/
-│   ├── metrics/                   ← Metrics CSVs (baseline, ablation)
+│   ├── metrics/                   ← Metrics CSVs (baseline, ablation, sweep)
 │   ├── predictions/               ← Visualized detection images
 │   ├── geojson/                   ← Detections GeoJSON layers
 │   └── maps/                      ← Exported 300 DPI risk overlay maps
 │
-└── requirements.txt               ← Exact dependency lockfile
+├── .env.sample                    ← Secret template for GEE & Cloud APIs
+├── requirements.txt               ← Exact dependency specification
+└── main.py                        ← Phase 3 & Live GEE master orchestrator
 ```
 
 ---
 
-*Project WhaleLink — Development Phase Specification v1.0*
+*Project WhaleLink — Development Phase Specification v2.0*
