@@ -7,25 +7,33 @@
 |---|---|
 | **Document** | Web User Interface Technical Specification |
 | **Project** | Project WhaleLink — Feasibility Evaluation of Satellite-Based Blue Whale Detection (SBBWD) |
-| **Version** | v1.0 |
+| **Version** | v2.0 (React Stack Replan) |
+| **Previous Version** | v1.0 (Vanilla HTML/CSS/JS — superseded) |
 | **Date** | 2026-09-30 |
 | **Institution** | Horizon Campus, Faculty of Information Technology |
 | **Program** | BSc (Hons.) in Information Technology (Module IT41028) |
 | **Team** | H M C M Bandara (ITBIN-2211-0148) · K K K Ekanayake (ITBIN-2211-0184) |
 | **Supervisor** | Shirmila Siriweera |
 | **Dashboard Path** | `dashboard/` |
-| **Technology Stack** | HTML5, CSS3 (CSS Variables), Vanilla JavaScript ES6+, Leaflet.js, Chart.js |
+| **Core Stack** | React 18 · TypeScript 5 · Vite 5 · Tailwind CSS v3 |
+| **Charting** | Recharts 2 (best-in-class React charting) |
+| **Mapping** | React-Leaflet 4 + Leaflet.heat (best-in-class React mapping) |
+| **UI Components** | shadcn/ui (Radix UI + Tailwind) |
+| **State Management** | Zustand 4 |
 
 ---
 
-## 1. Purpose & Objectives
+## 1. Why React? — Stack Selection Rationale
 
-The Project WhaleLink Web UI is a **standalone, browser-based analytics dashboard** that provides an interactive, professional-grade monitoring interface for the SBBWD pipeline. It is purpose-built to serve two audiences simultaneously:
+The v1.0 specification used vanilla HTML/CSS/JS for zero-build simplicity. For v2.0, the project graduates to a **production-grade React stack** to support:
 
-1. **Academic / Research Audience:** Supervisors, examiners, and research collaborators who need to inspect model performance metrics, ablation study results, and detection outputs in a rigorous, structured format.
-2. **Project Team / Operations:** The development team who need a single-pane-of-glass view over all project artifacts — training runs, geospatial detections, spatial risk maps, and AIS data — without switching between tools.
+- **Component reusability** — Shared KPI cards, chart wrappers, and table primitives across all 5 panels.
+- **Type safety** — TypeScript catches schema mismatches between Python pipeline outputs and the dashboard at development time.
+- **Scalability** — Adding new panels, experiments, or data sources requires minimal code duplication.
+- **Ecosystem best-of-breed** — React's ecosystem provides the best specialised library for every concern (see §5.1).
+- **Academic credibility** — A React SPA is a production standard demonstrable to industry reviewers and thesis examiners.
 
-### 1.1 Primary Objectives
+### 1.1 Primary Objectives (Unchanged from v1.0)
 
 | # | Objective | Rationale |
 |---|---|---|
@@ -37,437 +45,865 @@ The Project WhaleLink Web UI is a **standalone, browser-based analytics dashboar
 
 ---
 
-## 2. System Architecture
+## 2. Technology Stack — Best-in-Class Selection
 
-The dashboard follows a **static single-page application (SPA)** architecture — deliberately chosen to avoid server-side dependencies, enabling deployment on any local machine, GitHub Pages, or a university server without configuration.
+### 2.1 Stack Decision Matrix
+
+For each concern, the best library from across the entire frontend ecosystem was evaluated and selected:
+
+| Concern | Selected Library | Version | Why This vs. Alternatives |
+|---|---|---|---|
+| **UI Framework** | **React** | 18.3 | Largest ecosystem, concurrent rendering, hooks model ideal for async data |
+| **Language** | **TypeScript** | 5.x | Type-safe data contracts between Python outputs and UI; catches schema drift |
+| **Build Tool** | **Vite** | 5.x | 10–100× faster than CRA/Webpack; native ES modules; instant HMR |
+| **Styling** | **Tailwind CSS** | 3.x | Utility-first; no CSS file bloat; co-located with components; dark mode built-in |
+| **Component Library** | **shadcn/ui** | latest | Built on Radix UI (fully accessible); copy-owned components; not a dependency lock-in |
+| **Charting** | **Recharts** | 2.x | Built natively on React + D3; composable SVG API; superior to react-chartjs-2 for type safety |
+| **Mapping** | **React-Leaflet** | 4.x | Official React bindings for Leaflet; hooks-based; tree-shakeable |
+| **Heatmap** | **Leaflet.heat** via React-Leaflet plugin | 0.2.x | Best-in-class AIS density heatmap; used by the v1.0 vanilla implementation |
+| **State Management** | **Zustand** | 4.x | Minimal boilerplate; no Provider wrapping; better than Redux for this scale |
+| **Routing** | **React Router** | 6.x | Industry standard; nested routes map to panel tabs |
+| **Icons** | **Lucide React** | latest | Consistent, MIT-licensed; superior to Heroicons for data dashboard contexts |
+| **CSV Parsing** | **Papa Parse** | 5.x | Best CSV parser in JS; streams large `results.csv` files without blocking UI |
+| **GeoJSON types** | **@types/geojson** | 7946.x | Official GeoJSON TypeScript definitions matching RFC 7946 |
+
+### 2.2 Rejected Alternatives & Reasons
+
+| Library | Rejected In Favour Of | Reason |
+|---|---|---|
+| Create React App | Vite | CRA is deprecated; 40× slower build; no longer maintained |
+| Chart.js / react-chartjs-2 | Recharts | react-chartjs-2 uses imperative canvas API via refs; less idiomatic; harder to type |
+| Plotly.js | Recharts | 3× larger bundle; over-engineered for this use case |
+| Mapbox GL JS | React-Leaflet | Mapbox requires a paid API key; Leaflet is OSS and sufficient for this research |
+| Deck.gl | React-Leaflet + Leaflet.heat | Deck.gl is GPU-accelerated but requires WebGL; overkill for 731-scene dataset |
+| Material UI | shadcn/ui | MUI imposes its own design system; shadcn/ui composes with Tailwind cleanly |
+| Redux Toolkit | Zustand | RTK is appropriate for very large apps; Zustand is 1/10th the boilerplate for this scale |
+| SWR / TanStack Query | Zustand | No remote API in v2.0; local file loading doesn't need a remote data-fetching library |
+| Next.js | Vite + React Router | Next.js SSR adds server complexity unnecessary for a static research dashboard |
+
+---
+
+## 3. Project Architecture
+
+### 3.1 Directory Structure
 
 ```
 dashboard/
 │
-├── index.html              ← Main application shell (single HTML entry point)
-├── css/
-│   └── style.css           ← Master stylesheet (CSS Variables, responsive grid)
-├── js/
-│   ├── app.js              ← Application bootstrap & navigation controller
-│   ├── charts.js           ← Chart.js metric visualisation module
-│   ├── map.js              ← Leaflet.js interactive detection map module
-│   └── data.js             ← Static data layer (metrics, detections, AIS mock)
-└── assets/
-    └── icons/              ← SVG icons for UI elements
+├── index.html                        ← Vite HTML entry point
+├── vite.config.ts                    ← Vite + React plugin configuration
+├── tailwind.config.ts                ← Tailwind CSS theme (marine palette)
+├── tsconfig.json                     ← TypeScript configuration
+├── package.json                      ← Dependencies manifest
+│
+├── public/
+│   └── data/
+│       ├── experiments/
+│       │   ├── exp01_results.csv     ← YOLOv8 EXP-01 training metrics
+│       │   ├── exp02_results.csv     ← YOLOv8 EXP-02 training metrics
+│       │   ├── exp03_results.csv     ← YOLOv8 EXP-03 training metrics
+│       │   └── exp04_results.csv     ← YOLOv8 EXP-04 training metrics
+│       ├── whale_detections.geojson  ← Georeferenced detection events
+│       └── risk_zones.geojson        ← Spatial risk polygon overlays
+│
+└── src/
+    ├── main.tsx                      ← React entry point (ReactDOM.createRoot)
+    ├── App.tsx                       ← Root component + Router
+    │
+    ├── types/
+    │   ├── experiment.ts             ← ExperimentConfig, MetricRow TypeScript types
+    │   ├── detection.ts              ← WhaleDetection GeoJSON feature properties type
+    │   └── risk.ts                   ← RiskZone, RiskLevel types
+    │
+    ├── store/
+    │   └── useDashboardStore.ts      ← Zustand global store (loaded data, active panel)
+    │
+    ├── hooks/
+    │   ├── useExperimentData.ts      ← Papa Parse CSV → typed MetricRow[]
+    │   └── useGeoJSON.ts             ← fetch() GeoJSON → FeatureCollection<Point>
+    │
+    ├── lib/
+    │   ├── mockData.ts               ← Representative data (pre-training placeholder)
+    │   ├── riskScoring.ts            ← Risk score formula: Sᵢ = Dᵢ × Wᵢ
+    │   └── utils.ts                  ← cn() classname helper, formatters
+    │
+    ├── components/
+    │   ├── ui/                       ← shadcn/ui base components (Button, Card, Badge…)
+    │   │   ├── card.tsx
+    │   │   ├── badge.tsx
+    │   │   ├── progress.tsx
+    │   │   ├── table.tsx
+    │   │   └── tooltip.tsx
+    │   │
+    │   ├── layout/
+    │   │   ├── AppHeader.tsx         ← Top header bar with project title & phase badge
+    │   │   ├── Sidebar.tsx           ← Navigation sidebar (tab items)
+    │   │   └── AppFooter.tsx         ← Institution footer bar
+    │   │
+    │   ├── kpi/
+    │   │   ├── KpiCard.tsx           ← Reusable KPI card with icon, value, label
+    │   │   └── KpiGrid.tsx           ← 4-column responsive KPI row
+    │   │
+    │   ├── charts/
+    │   │   ├── MetricLineChart.tsx   ← Recharts multi-series LineChart (training curves)
+    │   │   ├── AblationBarChart.tsx  ← Recharts grouped BarChart (experiment comparison)
+    │   │   └── RiskDonutChart.tsx    ← Recharts PieChart (risk zone distribution)
+    │   │
+    │   └── map/
+    │       ├── DetectionMap.tsx      ← React-Leaflet MapContainer with all layers
+    │       ├── DetectionLayer.tsx    ← GeoJSON CircleMarker layer + popup
+    │       ├── AisHeatLayer.tsx      ← Leaflet.heat heatmap overlay
+    │       └── RiskZoneLayer.tsx     ← Choropleth polygon layer
+    │
+    └── pages/
+        ├── OverviewPage.tsx          ← Panel 1: Project summary & KPIs
+        ├── MetricsPage.tsx           ← Panel 2: Training metric line charts
+        ├── MapPage.tsx               ← Panel 3: Interactive detection map
+        ├── RiskPage.tsx              ← Panel 4: Spatial risk analysis
+        └── AblationPage.tsx          ← Panel 5: Ablation study comparison
 ```
 
-### 2.1 Component Architecture Diagram
+### 3.2 Component Architecture Diagram
 
 ```mermaid
 flowchart TD
-    A["index.html\n(Application Shell)"]
-    A --> B["Navigation Controller\napp.js"]
-    B --> C["Overview Panel\nProject Summary & KPIs"]
-    B --> D["Model Metrics Panel\nChart.js Training Curves"]
-    B --> E["Detection Map Panel\nLeaflet.js GeoJSON Layer"]
-    B --> F["Risk Analysis Panel\nHeatmap + AIS Overlay"]
-    B --> G["Ablation Study Panel\nExperiment Comparison Table"]
-    D --> H["charts.js\nMetric Renderers"]
-    E --> I["map.js\nLeaflet Map Engine"]
-    F --> I
-    H --> J["data.js\nStatic Data Layer"]
-    I --> J
+    A["App.tsx\n(React Router)"]
+    A --> L["Layout\n(AppHeader + Sidebar + AppFooter)"]
+    L --> P1["OverviewPage"]
+    L --> P2["MetricsPage"]
+    L --> P3["MapPage"]
+    L --> P4["RiskPage"]
+    L --> P5["AblationPage"]
+
+    P1 --> K["KpiGrid\n(4 × KpiCard)"]
+    P1 --> PB["PhaseProgressBar"]
+
+    P2 --> MC["MetricLineChart × 6\n(Recharts LineChart)"]
+    P5 --> AB["AblationBarChart × 2\n(Recharts BarChart)"]
+    P4 --> RD["RiskDonutChart\n(Recharts PieChart)"]
+
+    P3 --> DM["DetectionMap\n(React-Leaflet MapContainer)"]
+    P4 --> DM
+    DM --> DL["DetectionLayer\n(GeoJSON CircleMarker)"]
+    DM --> AH["AisHeatLayer\n(Leaflet.heat)"]
+    DM --> RZ["RiskZoneLayer\n(Choropleth Polygon)"]
+
+    MC --> ZS["useDashboardStore\n(Zustand)"]
+    DL --> ZS
+    ZS --> HD["useExperimentData\n(Papa Parse CSV)"]
+    ZS --> HG["useGeoJSON\n(fetch GeoJSON)"]
 ```
 
-### 2.2 Data Flow
+### 3.3 Data Flow
 
 ```mermaid
 flowchart LR
-    P1["Python Pipeline\nsrc/train.py\nsrc/evaluate.py\nsrc/infer_raw.py"] -->|"outputs/metrics/ CSVs\noutputs/geojson/ GeoJSON"| D1["data.js\nStatic Data Adapter"]
-    D1 --> D2["Chart.js\nMetric Charts"]
-    D1 --> D3["Leaflet.js\nDetection Map"]
-    D3 --> D4["Risk Overlay Layer\n(Whale Points + AIS Density)"]
+    PY["Python Pipeline\nsrc/train.py\nsrc/evaluate.py\nsrc/infer_raw.py"]
+    PY -->|"exp0X_results.csv\noutputs/metrics/"| PUB["public/data/experiments/"]
+    PY -->|"whale_detections.geojson\noutputs/geojson/"| PUBG["public/data/"]
+
+    PUB --> HPP["useExperimentData\n(Papa Parse)"]
+    PUBG --> HGJ["useGeoJSON\n(fetch)"]
+
+    HPP --> ZS["Zustand Store\nexperiments[ ]"]
+    HGJ --> ZS2["Zustand Store\ndetections: FeatureCollection"]
+
+    ZS --> MC["MetricLineChart\nRecharts"]
+    ZS --> AB["AblationBarChart\nRecharts"]
+    ZS2 --> DL["DetectionLayer\nReact-Leaflet"]
+    ZS2 --> RS["RiskScoring\nriskScoring.ts"]
+    RS --> RD["RiskDonutChart\nRecharts PieChart"]
 ```
 
 > [!NOTE]
-> In the current iteration (v1.0), `data.js` contains realistic mock/representative data matching the project's expected outputs. When the YOLOv8 training pipeline produces actual CSVs and GeoJSON outputs in Phase 3, the dashboard is designed to be updated by simply replacing the data objects in `data.js` — no UI code changes required.
+> Before actual training results are available (Phase 3 Sprint 3.1–3.2), `useDashboardStore` falls back to the representative mock data exported from `src/lib/mockData.ts`. Switching to real data requires only dropping the CSV/GeoJSON files into `public/data/` — no component changes.
 
 ---
 
-## 3. Panel Specifications
+## 4. Panel Specifications (React Components)
 
-### 3.1 Panel 1: Project Overview
+### 4.1 Panel 1: `OverviewPage.tsx`
 
-**Purpose:** High-level project summary providing immediate context for any viewer.
+**Route:** `/` (default)
 
-| Element | Content |
+**Purpose:** High-level project summary — first screen seen by supervisors and examiners.
+
+| Component | Props / Behaviour |
 |---|---|
-| Project Title Banner | "Project WhaleLink — SBBWD System" with whale icon |
-| Status Badge | Current phase indicator (🟡 Phase 3: Active Development) |
-| KPI Cards (row of 4) | Total Images Trained · Validation mAP@50 · Detection Events · High-Risk Zones |
-| Research Abstract | 3-sentence project summary |
-| Phase Progress Bar | 5-phase visual progress tracker matching `02_Master_Project_Plan.md` |
-| Quick Links | Links to key docs, notebooks, and GitHub |
+| `<KpiGrid />` | Renders 4 `<KpiCard />` items sourced from Zustand `summaryStats` slice |
+| `<KpiCard icon variant label value subtext />` | 4 variants: `blue`, `green`, `teal`, `red`; value animates on mount with CSS counter |
+| `<PhaseProgressBar phases={PHASES} />` | shadcn `<Progress />` per phase; matches `02_Master_Project_Plan.md` |
+| `<AbstractCard />` | Static research abstract text with expandable "Read more" |
+| `<DatasetTable />` | shadcn `<Table />` of 4 dataset splits (train/val/test/total) |
 
-**KPI Card Specifications:**
+**KPI Cards:**
 
-| Card | Value (Representative) | Color | Icon |
+| Card | Zustand Selector | Colour Variant |
+|---|---|---|
+| Dataset Samples | `store.datasetTotal` → `4,478` | `blue` |
+| Best mAP@50 | `store.bestMap50` → from experiments | `green` |
+| Whale Detections | `store.totalDetections` → from GeoJSON | `teal` |
+| High-Risk Zones | `store.highRiskCount` → from risk zones | `red` |
+
+---
+
+### 4.2 Panel 2: `MetricsPage.tsx`
+
+**Route:** `/metrics`
+
+**Purpose:** Visualise YOLOv8 training performance per epoch across all 4 experiment runs.
+
+**Component:** `<MetricLineChart metric experimentIds />`
+
+```tsx
+// MetricLineChart.tsx — Recharts multi-series line chart
+<ResponsiveContainer width="100%" height={220}>
+  <LineChart data={epochData}>
+    <CartesianGrid strokeDasharray="3 3" stroke="#1e2a3a" />
+    <XAxis dataKey="epoch" stroke="#64748b" label={{ value: "Epoch", position: "insideBottom" }} />
+    <YAxis stroke="#64748b" />
+    <Tooltip
+      contentStyle={{ background: "#1a2035", border: "1px solid #2d3748", color: "#f1f5f9" }}
+    />
+    <Legend />
+    {experiments.map(exp => (
+      <Line
+        key={exp.id}
+        type="monotone"
+        dataKey={exp.id}
+        stroke={exp.color}
+        dot={false}
+        strokeWidth={1.8}
+      />
+    ))}
+  </LineChart>
+</ResponsiveContainer>
+```
+
+**Charts rendered (6 total — 2×3 grid):**
+
+| Chart | Recharts `dataKey` | Y-Axis Label | Data Source |
 |---|---|---|---|
-| Dataset Size | 4,478 samples | Blue | 🗄️ |
-| Best mAP@50 | TBD (post-training) | Green | 📈 |
-| Whale Detections | TBD (post-inference) | Teal | 🐋 |
-| High-Risk Zones | TBD (post-overlay) | Red | ⚠️ |
+| mAP@50 per Epoch | `metrics/mAP50` | mAP@50 | `exp0X_results.csv` col `metrics/mAP50` |
+| mAP@50:95 per Epoch | `metrics/mAP50-95` | mAP@50:95 | `exp0X_results.csv` col `metrics/mAP50-95` |
+| Precision per Epoch | `metrics/precision` | Precision | `exp0X_results.csv` col `metrics/precision(B)` |
+| Recall per Epoch | `metrics/recall` | Recall | `exp0X_results.csv` col `metrics/recall(B)` |
+| Box Loss per Epoch | `train/box_loss` | Box Loss | `exp0X_results.csv` col `train/box_loss` |
+| Class Loss per Epoch | `train/cls_loss` | Class Loss | `exp0X_results.csv` col `train/cls_loss` |
+
+**Experiment colour tokens (Tailwind + CSS variables):**
+
+| Experiment | Tailwind Colour | Hex |
+|---|---|---|
+| EXP-01 Baseline Nano | `blue-400` | `#60a5fa` |
+| EXP-02 Baseline Small | `emerald-400` | `#34d399` |
+| EXP-03 Augmented Small | `amber-400` | `#f59e0b` |
+| EXP-04 High-Res Small | `red-400` | `#f87171` |
 
 ---
 
-### 3.2 Panel 2: Model Training Metrics
+### 4.3 Panel 3: `MapPage.tsx`
 
-**Purpose:** Visualise YOLOv8 training performance over epochs for all experiments.
+**Route:** `/map`
 
-**Charts to render:**
+**Purpose:** Interactive React-Leaflet map displaying all whale detections georeferenced over the Southern Sri Lanka study area, with AIS vessel heatmap and risk zone overlays.
 
-| Chart ID | Type | X-Axis | Y-Axis | Data Source |
-|---|---|---|---|---|
-| `chart-map50` | Line (multi-series) | Epoch | mAP@50 | `outputs/metrics/results.csv` |
-| `chart-map50-95` | Line (multi-series) | Epoch | mAP@50:95 | `outputs/metrics/results.csv` |
-| `chart-precision` | Line (multi-series) | Epoch | Precision | `outputs/metrics/results.csv` |
-| `chart-recall` | Line (multi-series) | Epoch | Recall | `outputs/metrics/results.csv` |
-| `chart-box-loss` | Line (multi-series) | Epoch | Box Loss | `outputs/metrics/results.csv` |
-| `chart-cls-loss` | Line (multi-series) | Epoch | Class Loss | `outputs/metrics/results.csv` |
+**Root map component:** `<DetectionMap />`
 
-**Series colours (per experiment):**
+```tsx
+// DetectionMap.tsx
+<MapContainer center={[6.0, 80.65]} zoom={8} style={{ height: "480px" }}>
+  <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
+  {showDetections && <DetectionLayer data={detections} />}
+  {showAIS      && <AisHeatLayer points={aisPoints} />}
+  {showRisk     && <RiskZoneLayer zones={riskZones} />}
+  <StudyAreaLayer bounds={STUDY_AREA_BOUNDS} />
+</MapContainer>
+```
 
-| Experiment | Colour |
-|---|---|
-| EXP-01 Baseline Nano | `#60a5fa` (Blue) |
-| EXP-02 Baseline Small | `#34d399` (Green) |
-| EXP-03 Augmented Small | `#f59e0b` (Amber) |
-| EXP-04 High-Res Small | `#f87171` (Red) |
-
----
-
-### 3.3 Panel 3: Detection Map
-
-**Purpose:** Interactive Leaflet.js map displaying all whale detection events georeferenced over the Southern Sri Lanka study area.
-
-**Map Configuration:**
-
-| Property | Value |
-|---|---|
-| Base Tile Layer | OpenStreetMap (Carto Dark theme) |
-| Default Centre | `[6.0, 80.7]` (Southern Sri Lanka) |
-| Default Zoom | `8` |
-| Max Zoom | `16` |
-| CRS | `EPSG:4326` |
-
-**Map Layers:**
-
-| Layer | Type | Data | Toggle |
-|---|---|---|---|
-| Whale Detections | GeoJSON PointLayer | `outputs/geojson/whale_detections.geojson` | ✅ |
-| AIS Vessel Density | Heatmap Raster | KDE output (mock in v1.0) | ✅ |
-| Collision Risk Hotspots | GeoJSON Polygon | Risk score zones | ✅ |
-| IMO Shipping Lanes | GeoJSON LineString | Reference shipping corridors | ✅ |
-| Sri Lanka Coastline | GeoJSON Polygon | Reference boundary | ✅ |
-
-**Detection Marker Styling:**
-
-```javascript
-// Whale detection point marker style
-{
-  radius: 6,
-  fillColor: "#22d3ee",   // Cyan
-  color: "#0e7490",
-  weight: 1.5,
-  opacity: 1,
-  fillOpacity: 0.85
+**Layer toggle state** managed in Zustand `mapLayerVisibility` slice:
+```ts
+interface MapLayerVisibility {
+  detections: boolean;
+  ais: boolean;
+  risk: boolean;
 }
 ```
 
-**Popup Content (per detection):**
-```
-🐋 Blue Whale Detection
-─────────────────────────
-Scene ID:       whale_2020_G0L0_idx0_...
-Latitude:       6.123° N
-Longitude:      80.456° E
-Confidence:     0.87
-Acquisition:    2021-01-20
-Model:          YOLOv8s EXP-03
+**`DetectionLayer.tsx`** — GeoJSON CircleMarker with React-Leaflet:
+```tsx
+<GeoJSON
+  data={data}
+  pointToLayer={(_, latlng) => L.circleMarker(latlng, DETECTION_STYLE)}
+  onEachFeature={(feature, layer) => layer.bindPopup(<DetectionPopup {...feature.properties} />)}
+/>
 ```
 
----
+**Popup content (`DetectionPopup.tsx`):**
 
-### 3.4 Panel 4: Spatial Risk Analysis
-
-**Purpose:** Present the quantitative collision risk analysis combining whale detections with AIS vessel density, directly supporting the research's core thesis objective.
-
-**Sub-components:**
-
-| Element | Description |
+| Field | Source |
 |---|---|
-| Risk Score Formula | Rendered equation: Risk(Sᵢ) = Dᵢ × Wᵢ |
-| Risk Distribution Chart | Doughnut chart: Low / Moderate / High risk zones |
-| Risk Statistics Table | Zone count, area (km²), whale events, vessel density per category |
-| Risk Map | Leaflet map with choropleth colour-coded polygon overlays |
-| Hotspot Summary Card | Top 3 highest-risk grid cells with coordinates and scores |
+| Scene ID | `feature.properties.scene_id` |
+| Latitude / Longitude | `feature.geometry.coordinates` |
+| Confidence | `feature.properties.confidence` (formatted as `87.0%`) |
+| Acquisition Date | `feature.properties.acquisition_date` |
+| Model | `feature.properties.model_id` |
 
-**Risk Colour Scale:**
+**`AisHeatLayer.tsx`** — bridges `L.heatLayer` into React-Leaflet via `useMap()` hook:
+```tsx
+// Uses useEffect + useMap() to add/remove the heatmap imperatively
+const map = useMap();
+useEffect(() => {
+  const heat = (L as any).heatLayer(points, { radius: 35, blur: 25, gradient: HEAT_GRADIENT });
+  heat.addTo(map);
+  return () => { map.removeLayer(heat); };
+}, [map, points]);
+```
 
-| Risk Level | Score Range | Map Colour | Badge |
+---
+
+### 4.4 Panel 4: `RiskPage.tsx`
+
+**Route:** `/risk`
+
+**Purpose:** Quantitative collision risk analysis combining whale spatial density with AIS vessel traffic.
+
+| Component | Description |
+|---|---|
+| `<RiskFormulaCard />` | Displays Risk(Sᵢ) = Dᵢ × Wᵢ in a styled code/formula block |
+| `<RiskDonutChart />` | Recharts `<PieChart>` with `innerRadius` — Low / Moderate / High zone distribution |
+| `<RiskStatsTable />` | shadcn `<Table />` — zone count, area km², whale events, avg vessel density |
+| `<HotspotCards />` | Top-3 highest-risk grid cells as summary cards with risk scores |
+| `<DetectionMap layers="risk" />` | Reuses `DetectionMap` component in risk-focused mode (risk zones + AIS only) |
+
+**Risk Colour System (Tailwind semantic tokens):**
+
+| Risk Level | Score | Tailwind Token | Hex |
 |---|---|---|---|
-| Low | Sᵢ < 0.33 | `#22c55e` (Green) | 🟢 |
-| Moderate | 0.33 ≤ Sᵢ < 0.66 | `#f59e0b` (Amber) | 🟡 |
-| High (Hotspot) | Sᵢ ≥ 0.66 | `#ef4444` (Red) | 🔴 |
+| Low | Sᵢ < 0.33 | `green-500` | `#22c55e` |
+| Moderate | 0.33 ≤ Sᵢ < 0.66 | `amber-500` | `#f59e0b` |
+| High (Hotspot) | Sᵢ ≥ 0.66 | `red-500` | `#ef4444` |
 
 ---
 
-### 3.5 Panel 5: Ablation Study Comparison
+### 4.5 Panel 5: `AblationPage.tsx`
 
-**Purpose:** Provide a rigorous, academic-quality comparison table and bar charts across all four experiment configurations.
+**Route:** `/ablation`
 
-**Ablation Metrics Table:**
+**Purpose:** Rigorous academic-quality experiment comparison across all 4 YOLOv8 training configurations.
 
-| Experiment | Architecture | Epochs | ImgSz | mAP@50 | mAP@50:95 | Precision | Recall | Inference (ms/img) |
-|---|---|---|---|---|---|---|---|---|
-| EXP-01 | YOLOv8n | 50 | 640 | — | — | — | — | — |
-| EXP-02 | YOLOv8s | 50 | 640 | — | — | — | — | — |
-| EXP-03 | YOLOv8s | 100 | 640 | — | — | — | — | — |
-| EXP-04 | YOLOv8s | 50 | 1024 | — | — | — | — | — |
+| Component | Description |
+|---|---|
+| `<AblationTable />` | shadcn `<Table />` with 11 columns; best-performing cell highlighted in green |
+| `<AblationBarChart metric="map50" />` | Recharts `<BarChart>` — mAP@50 per experiment |
+| `<AblationBarChart metric="prec-rec" />` | Recharts grouped `<BarChart>` — Precision + Recall per experiment |
 
-> [!NOTE]
-> Values populated as `—` in v1.0 will be replaced with actual results from `outputs/metrics/` once training runs complete in Sprint 3.1–3.2.
-
-**Comparison Bar Charts:**
-- Grouped bar chart: mAP@50 per experiment
-- Grouped bar chart: Precision vs. Recall per experiment
+**Best-cell highlighting logic:**
+```ts
+// For each metric column, find the experiment with the best value
+// and apply Tailwind `text-emerald-400 font-bold` class
+const isBest = (expId: string, metric: keyof MetricSummary): boolean =>
+  store.experiments.reduce((best, e) =>
+    e.summary[metric] > best.summary[metric] ? e : best
+  ).id === expId;
+```
 
 ---
 
-## 4. Visual Design System
+## 5. Visual Design System (Tailwind Implementation)
 
-### 4.1 Design Principles
+### 5.1 Design Principles
 
 | Principle | Implementation |
 |---|---|
-| **Marine Theme** | Deep ocean blue-dark palette inspired by the research domain |
-| **Data First** | Charts and maps are primary; decorative elements are minimal |
-| **Responsive** | CSS Grid layout adapts from 1-column (mobile) to 3-column (desktop) |
-| **Accessible** | WCAG 2.1 AA contrast ratios; semantic HTML5; keyboard navigation |
-| **No Build Step** | Pure HTML/CSS/JS — runs from `file://` in any modern browser |
+| **Marine Theme** | Custom Tailwind palette extending `ocean-*` tokens (deep navy → cyan) |
+| **Dark Mode Default** | Tailwind `darkMode: 'class'`; `<html class="dark">` always set |
+| **Data First** | Charts and maps dominate; chrome is minimal and low-contrast |
+| **Accessible** | shadcn/ui Radix UI primitives meet WCAG 2.1 AA; keyboard navigation built-in |
+| **Responsive** | Tailwind grid: `grid-cols-1 md:grid-cols-2 lg:grid-cols-4` per section |
+| **Component-Scoped Styles** | No global CSS files; all styling co-located in TSX via Tailwind utilities |
 
-### 4.2 Colour Palette
+### 5.2 Tailwind Custom Theme (`tailwind.config.ts`)
 
-| Role | CSS Variable | Hex Value |
+```ts
+// tailwind.config.ts
+export default {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        ocean: {
+          950: '#0a0f1e',   // Page background
+          900: '#111827',   // Header / sidebar
+          800: '#1a2035',   // Cards
+          700: '#1e2a3a',   // Chart grid lines
+          600: '#2d3748',   // Borders
+          500: '#374151',   // Hover borders
+        },
+        cyan:   { DEFAULT: '#22d3ee' },  // Primary accent
+        indigo: { DEFAULT: '#6366f1' },  // Secondary accent
+      },
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+      },
+    }
+  },
+  plugins: [require('@tailwindcss/typography')],
+}
+```
+
+### 5.3 Colour Palette
+
+| Role | Tailwind Class | Hex |
 |---|---|---|
-| Background (primary) | `--bg-primary` | `#0a0f1e` |
-| Background (secondary) | `--bg-secondary` | `#111827` |
-| Background (card) | `--bg-card` | `#1a2035` |
-| Border | `--border` | `#2d3748` |
-| Accent (primary) | `--accent-primary` | `#22d3ee` |
-| Accent (secondary) | `--accent-secondary` | `#6366f1` |
-| Text (primary) | `--text-primary` | `#f1f5f9` |
-| Text (secondary) | `--text-secondary` | `#94a3b8` |
-| Success | `--success` | `#22c55e` |
-| Warning | `--warning` | `#f59e0b` |
-| Danger | `--danger` | `#ef4444` |
+| Page Background | `bg-ocean-950` | `#0a0f1e` |
+| Header / Sidebar | `bg-ocean-900` | `#111827` |
+| Card Surface | `bg-ocean-800` | `#1a2035` |
+| Border | `border-ocean-600` | `#2d3748` |
+| Primary Accent | `text-cyan-400` | `#22d3ee` |
+| Secondary Accent | `text-indigo-500` | `#6366f1` |
+| Text Primary | `text-slate-100` | `#f1f5f9` |
+| Text Secondary | `text-slate-400` | `#94a3b8` |
+| Success | `text-green-500` | `#22c55e` |
+| Warning | `text-amber-500` | `#f59e0b` |
+| Danger | `text-red-500` | `#ef4444` |
 
-### 4.3 Typography
-
-| Element | Font | Size | Weight |
-|---|---|---|---|
-| Application Title | System UI / Inter | `1.5rem` | 700 |
-| Panel Headings (h2) | System UI / Inter | `1.25rem` | 600 |
-| Body Text | System UI | `0.9rem` | 400 |
-| KPI Numbers | System UI / Monospace | `2rem` | 700 |
-| Code Snippets | JetBrains Mono / Monospace | `0.85rem` | 400 |
-
-### 4.4 Layout Grid
+### 5.4 Layout Grid (Tailwind)
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│  HEADER: Project WhaleLink — SBBWD Dashboard            │
-│  [Status Badge] [Phase Indicator] [Last Updated]        │
-├──────────┬──────────────────────────────────────────────┤
-│          │  PANEL CONTENT AREA                          │
-│  NAV     │  ┌──────────────────────────────────────┐   │
-│  SIDEBAR │  │  KPI Cards (4-col grid)              │   │
-│          │  ├──────────────────────────────────────┤   │
-│  ● Overview   │  Primary Content (chart / map)       │   │
-│  ● Metrics│  ├──────────────────────────────────────┤   │
-│  ● Map   │  │  Secondary Content / Table           │   │
-│  ● Risk  │  └──────────────────────────────────────┘   │
-│  ● Ablation  │                                              │
-├──────────┴──────────────────────────────────────────────┤
-│  FOOTER: Horizon Campus FIT | Module IT41028           │
-└─────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────┐
+│  AppHeader (sticky, h-16, bg-ocean-900 border-b)            │
+│  🐋 Project WhaleLink    [Phase Badge]   [Institution]       │
+├────────────────┬────────────────────────────────────────────┤
+│  Sidebar       │  <Outlet /> — Active Page Component         │
+│  w-56          │                                             │
+│  bg-ocean-900  │  grid grid-cols-1 md:grid-cols-2           │
+│                │  lg:grid-cols-4 gap-4                       │
+│  NavItem×5     │  ┌────────────────────────────────────┐    │
+│  (Lucide icons)│  │  KpiGrid (4 cards)                 │    │
+│                │  ├────────────────────────────────────┤    │
+│                │  │  Primary content (chart / map)     │    │
+│                │  ├────────────────────────────────────┤    │
+│                │  │  Secondary content / table         │    │
+│                │  └────────────────────────────────────┘    │
+├────────────────┴────────────────────────────────────────────┤
+│  AppFooter (h-11, bg-ocean-900 border-t)                    │
+│  Horizon Campus FIT · IT41028 · H M C M Bandara · KKK E.   │
+└─────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 5. Technical Implementation Requirements
+## 6. TypeScript Type Definitions
 
-### 5.1 Technology Stack & Dependencies
+### 6.1 `types/experiment.ts`
 
-| Library | Version | Purpose | Load Method |
-|---|---|---|---|
-| Leaflet.js | 1.9.x | Interactive geospatial map | CDN |
-| Chart.js | 4.x | Training metric charts | CDN |
-| Leaflet.heat | 0.2.x | Heatmap overlay | CDN |
-| No build tooling | — | Zero-config deployment | — |
+```ts
+/** Matches the column headers output by Ultralytics YOLOv8 results.csv */
+export interface MetricRow {
+  epoch: number;
+  'train/box_loss': number;
+  'train/cls_loss': number;
+  'train/dfl_loss': number;
+  'metrics/precision(B)': number;
+  'metrics/recall(B)': number;
+  'metrics/mAP50(B)': number;
+  'metrics/mAP50-95(B)': number;
+  'val/box_loss': number;
+  'val/cls_loss': number;
+  'val/dfl_loss': number;
+}
 
-### 5.2 Browser Compatibility
+export interface ExperimentConfig {
+  id: 'EXP-01' | 'EXP-02' | 'EXP-03' | 'EXP-04';
+  label: string;
+  architecture: 'yolov8n' | 'yolov8s';
+  weights: string;
+  epochs: number;
+  imgsz: 640 | 1024;
+  batch: number;
+  augmentation: string;
+  color: string;        // Recharts stroke colour
+  colorAlpha: string;   // Recharts fill colour (transparent)
+  csvPath: string;      // Path relative to public/data/
+  rows?: MetricRow[];   // Populated at runtime by useExperimentData
+}
+
+export interface MetricSummary {
+  finalMap50: number;
+  finalMap50_95: number;
+  finalPrecision: number;
+  finalRecall: number;
+  inferMs: number;       // ms per image (from manual benchmark)
+}
+```
+
+### 6.2 `types/detection.ts`
+
+```ts
+import type { Feature, Point, FeatureCollection } from 'geojson';
+
+export interface DetectionProperties {
+  scene_id: string;
+  confidence: number;     // 0.0 – 1.0
+  acquisition_date: string; // ISO 8601
+  model_id: string;       // 'EXP-03'
+}
+
+export type DetectionFeature = Feature<Point, DetectionProperties>;
+export type DetectionCollection = FeatureCollection<Point, DetectionProperties>;
+```
+
+### 6.3 `types/risk.ts`
+
+```ts
+export type RiskLevel = 'low' | 'moderate' | 'high';
+
+export interface RiskZoneProperties {
+  risk_level: RiskLevel;
+  risk_score: number;       // 0.0 – 1.0
+  label: string;
+  area_km2: number;
+  whale_events: number;
+  avg_vessel_density: number;
+}
+
+export interface RiskSummary {
+  low:      { count: number; area_km2: number; whale_events: number };
+  moderate: { count: number; area_km2: number; whale_events: number };
+  high:     { count: number; area_km2: number; whale_events: number };
+}
+```
+
+---
+
+## 7. State Management — Zustand Store
+
+### 7.1 `store/useDashboardStore.ts`
+
+```ts
+import { create } from 'zustand';
+import type { ExperimentConfig } from '../types/experiment';
+import type { DetectionCollection } from '../types/detection';
+import type { RiskSummary } from '../types/risk';
+
+interface DashboardState {
+  // Data
+  experiments: ExperimentConfig[];
+  detections: DetectionCollection | null;
+  riskSummary: RiskSummary | null;
+
+  // UI
+  mapLayerVisibility: { detections: boolean; ais: boolean; risk: boolean };
+  isLoading: boolean;
+  dataSource: 'mock' | 'real';
+
+  // Computed getters
+  bestMap50: number;
+  totalDetections: number;
+  highRiskCount: number;
+
+  // Actions
+  setExperiments: (data: ExperimentConfig[]) => void;
+  setDetections: (data: DetectionCollection) => void;
+  setRiskSummary: (data: RiskSummary) => void;
+  toggleLayer: (layer: keyof DashboardState['mapLayerVisibility']) => void;
+}
+
+export const useDashboardStore = create<DashboardState>((set, get) => ({
+  experiments: [],
+  detections: null,
+  riskSummary: null,
+  mapLayerVisibility: { detections: true, ais: true, risk: true },
+  isLoading: true,
+  dataSource: 'mock',
+
+  get bestMap50() {
+    const exps = get().experiments;
+    if (!exps.length) return 0;
+    return Math.max(...exps.map(e => {
+      const rows = e.rows ?? [];
+      return rows.length ? rows[rows.length - 1]['metrics/mAP50(B)'] : 0;
+    }));
+  },
+  get totalDetections() { return get().detections?.features.length ?? 0; },
+  get highRiskCount()   { return get().riskSummary?.high.count ?? 0; },
+
+  setExperiments: (data) => set({ experiments: data, isLoading: false, dataSource: 'real' }),
+  setDetections:  (data) => set({ detections: data }),
+  setRiskSummary: (data) => set({ riskSummary: data }),
+  toggleLayer: (layer) =>
+    set(s => ({ mapLayerVisibility: { ...s.mapLayerVisibility, [layer]: !s.mapLayerVisibility[layer] } })),
+}));
+```
+
+---
+
+## 8. Data Integration Plan
+
+### 8.1 Phase Integration Map
+
+| Dashboard Component | Data Source | Location (post-training) |
+|---|---|---|
+| `MetricLineChart` (×6) | `exp0X_results.csv` per experiment | `public/data/experiments/` |
+| `AblationTable` + `AblationBarChart` | Same CSVs, last-epoch summary | `public/data/experiments/` |
+| `DetectionLayer` | `whale_detections.geojson` | `public/data/` |
+| `RiskZoneLayer` + `RiskStatsTable` | `risk_zones.geojson` | `public/data/` |
+| `AisHeatLayer` | `ais_heatmap.json` (array of `[lat, lng, intensity]`) | `public/data/` |
+
+### 8.2 `useExperimentData` Hook — Papa Parse Integration
+
+```ts
+// hooks/useExperimentData.ts
+import Papa from 'papaparse';
+import type { MetricRow } from '../types/experiment';
+
+export function useExperimentData(csvPath: string) {
+  const [rows, setRows] = useState<MetricRow[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    Papa.parse<MetricRow>(csvPath, {
+      download: true,
+      header: true,
+      dynamicTyping: true,
+      skipEmptyLines: true,
+      complete: (result) => {
+        setRows(result.data);
+        setLoading(false);
+      },
+    });
+  }, [csvPath]);
+
+  return { rows, loading };
+}
+```
+
+### 8.3 Zustand Mock → Real Data Transition
+
+The store initialises with `dataSource: 'mock'` and representative data from `mockData.ts`.
+When the build step runs and CSV files exist in `public/data/experiments/`, `App.tsx` calls
+`setExperiments()` with parsed real data, which Zustand propagates to all subscribing components.
+**No component code changes are required** — only the data files need to be replaced.
+
+---
+
+## 9. Technical Implementation Requirements
+
+### 9.1 Full Dependency List (`package.json`)
+
+```json
+{
+  "dependencies": {
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0",
+    "react-router-dom": "^6.26.0",
+    "recharts": "^2.12.0",
+    "react-leaflet": "^4.2.1",
+    "leaflet": "^1.9.4",
+    "leaflet.heat": "^0.2.0",
+    "zustand": "^4.5.0",
+    "papaparse": "^5.4.1",
+    "lucide-react": "^0.427.0",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^2.5.0",
+    "@radix-ui/react-tooltip": "^1.1.0",
+    "@radix-ui/react-progress": "^1.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "@types/leaflet": "^1.9.0",
+    "@types/papaparse": "^5.3.0",
+    "@types/geojson": "^7946.0.14",
+    "typescript": "^5.5.0",
+    "vite": "^5.4.0",
+    "@vitejs/plugin-react": "^4.3.0",
+    "tailwindcss": "^3.4.0",
+    "autoprefixer": "^10.4.0",
+    "postcss": "^8.4.0",
+    "@tailwindcss/typography": "^0.5.0"
+  }
+}
+```
+
+### 9.2 Vite Configuration (`vite.config.ts`)
+
+```ts
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import path from 'path';
+
+export default defineConfig({
+  plugins: [react()],
+  resolve: { alias: { '@': path.resolve(__dirname, './src') } },
+  build: {
+    outDir: 'dist',
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react:    ['react', 'react-dom', 'react-router-dom'],
+          recharts: ['recharts'],
+          leaflet:  ['leaflet', 'react-leaflet'],
+        }
+      }
+    }
+  }
+});
+```
+
+> [!TIP]
+> `manualChunks` splits the bundle into 3 vendor chunks. React + Router (~130 KB), Recharts (~170 KB), and Leaflet (~150 KB) load in parallel, keeping the initial TTI under 2 seconds on a local dev server.
+
+### 9.3 Browser Compatibility
 
 | Browser | Minimum Version | Support Level |
 |---|---|---|
 | Google Chrome | 100+ | ✅ Full |
 | Mozilla Firefox | 95+ | ✅ Full |
 | Microsoft Edge | 100+ | ✅ Full |
-| Safari | 15+ | ✅ Full |
+| Safari | 15.4+ | ✅ Full (requires `useId` polyfill for Radix UI on 15.3) |
 
-### 5.3 Performance Requirements
+### 9.4 Performance Targets
 
-| Metric | Target |
-|---|---|
-| Initial Page Load | < 2 seconds (local) |
-| Map Tile Load | < 3 seconds (internet) |
-| Chart Render | < 500ms |
-| Total JS Bundle | < 50 KB (excluding CDN libraries) |
-
-### 5.4 File Size Budget
-
-| File | Target Size |
-|---|---|
-| `index.html` | < 20 KB |
-| `css/style.css` | < 15 KB |
-| `js/app.js` | < 10 KB |
-| `js/charts.js` | < 10 KB |
-| `js/map.js` | < 10 KB |
-| `js/data.js` | < 15 KB |
-
----
-
-## 6. Data Integration Plan
-
-### 6.1 Phase Integration Map
-
-| Dashboard Panel | Data Source (Post-Training) | Location |
+| Metric | Target | Strategy |
 |---|---|---|
-| Model Metrics charts | YOLOv8 `results.csv` | `outputs/metrics/` |
-| Ablation table | Per-experiment `results.csv` | `outputs/metrics/` |
-| Detection map | `whale_detections.geojson` | `outputs/geojson/` |
-| Risk analysis | Risk zone GeoJSON | `outputs/geojson/` |
-| AIS heatmap | KDE raster / CSV | `outputs/geojson/` |
+| First Contentful Paint | < 1.5s (local) | Vite dev server + code splitting |
+| Time To Interactive | < 2.5s (local) | Map lazy-loaded on first panel visit |
+| Map tile load | < 3s (internet) | Carto CDN tiles; no self-hosted tile server |
+| CSV parse time | < 200ms per file | Papa Parse streaming mode |
+| Bundle size (gzipped) | < 80 KB app chunk | Tree-shaking via Vite + Rollup |
+| Recharts render | < 300ms | `React.memo` on chart series components |
 
-### 6.2 `data.js` Schema
+### 9.5 Bundle Size Budget
 
-```javascript
-// Training metrics schema (one object per experiment)
-const EXPERIMENTS = [
-  {
-    id: "EXP-01",
-    label: "Baseline Nano (YOLOv8n)",
-    color: "#60a5fa",
-    epochs: Array(50).fill(0),       // epoch indices [0..49]
-    map50: Array(50).fill(null),      // mAP@50 per epoch
-    map50_95: Array(50).fill(null),
-    precision: Array(50).fill(null),
-    recall: Array(50).fill(null),
-    box_loss: Array(50).fill(null),
-    cls_loss: Array(50).fill(null),
-  },
-  // EXP-02, EXP-03, EXP-04 follow same schema
-];
-
-// Whale detection GeoJSON (matches GeoJSON spec RFC 7946)
-const WHALE_DETECTIONS = {
-  type: "FeatureCollection",
-  features: [
-    {
-      type: "Feature",
-      geometry: { type: "Point", coordinates: [80.456, 6.123] },
-      properties: {
-        scene_id: "whale_2020_G0L0_idx0_20210120_RGB",
-        confidence: 0.87,
-        acquisition_date: "2021-01-20",
-        model_id: "EXP-03"
-      }
-    }
-    // ... additional detection features
-  ]
-};
-
-// Risk zone data
-const RISK_ZONES = {
-  low: { count: 0, area_km2: 0, whale_events: 0 },
-  moderate: { count: 0, area_km2: 0, whale_events: 0 },
-  high: { count: 0, area_km2: 0, whale_events: 0 }
-};
-```
+| Chunk | Estimated Gzipped Size |
+|---|---|
+| App chunk (`main.tsx` + pages + components) | ~75 KB |
+| React vendor chunk | ~45 KB |
+| Recharts vendor chunk | ~55 KB |
+| Leaflet vendor chunk | ~42 KB |
+| Tailwind CSS (purged) | ~12 KB |
+| **Total** | **~229 KB** |
 
 ---
 
-## 7. Deployment Guide
+## 10. Deployment Guide
 
-### 7.1 Local Deployment (No Server Required)
+### 10.1 Local Development
 
 ```bash
 # Navigate to the dashboard directory
 cd dashboard/
 
-# Option A: Open directly in browser
-start index.html           # Windows
-open index.html            # macOS
-xdg-open index.html        # Linux
+# Install dependencies (first time only)
+npm install
 
-# Option B: Serve via Python for full Leaflet tile loading
-python -m http.server 8080
-# Then open: http://localhost:8080
+# Start Vite dev server with HMR
+npm run dev
+# → http://localhost:5173
 ```
 
-### 7.2 GitHub Pages Deployment
+### 10.2 Production Build
 
 ```bash
-# From project root
-git add dashboard/
-git commit -m "feat: add WhaleLink web dashboard v1.0"
-git push origin main
+# Generate optimised static build into dashboard/dist/
+npm run build
 
-# Enable GitHub Pages in repository Settings > Pages
-# Select source: Deploy from branch → main → /dashboard
+# Preview the production build locally
+npm run preview
+# → http://localhost:4173
+```
+
+### 10.3 GitHub Pages Deployment
+
+```bash
+# Option A: Deploy dist/ folder to GitHub Pages via gh-pages
+npm install -D gh-pages
+
+# Add to package.json scripts:
+# "deploy": "gh-pages -d dist"
+
+npm run build && npm run deploy
 # Dashboard URL: https://<username>.github.io/<repo>/
 ```
 
-### 7.3 Future Enhancements (v2.0 Roadmap)
+```bash
+# Option B: GitHub Actions CI/CD (recommended)
+# .github/workflows/deploy.yml — auto-deploys on push to main
+```
 
-| Enhancement | Description | Priority |
-|---|---|---|
-| Live CSV Import | Load actual `results.csv` from file picker | High |
-| GeoJSON File Drop | Drag-and-drop GeoJSON detection upload | High |
-| Export PDF Report | Browser print-to-PDF formatted report view | Medium |
-| Dark/Light Toggle | Theme switcher | Low |
-| Flask Backend | REST API serving live inference results | Low |
+### 10.4 CI/CD Workflow (`.github/workflows/deploy.yml`)
+
+```yaml
+name: Deploy WhaleLink Dashboard
+on:
+  push:
+    branches: [main]
+    paths: ['dashboard/**']
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20', cache: 'npm', cache-dependency-path: dashboard/package-lock.json }
+      - run: npm ci
+        working-directory: dashboard
+      - run: npm run build
+        working-directory: dashboard
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: dashboard/dist
+```
 
 ---
 
-## 8. Quality Assurance Checklist
+## 11. v2.0 Feature Roadmap
 
-| # | Check | Status |
-|---|---|---|
-| QA-01 | All panels render without console errors | ☐ |
-| QA-02 | Leaflet map loads and displays tile layer | ☐ |
-| QA-03 | All Chart.js charts render correctly | ☐ |
-| QA-04 | Navigation between all 5 panels works | ☐ |
-| QA-05 | Responsive layout verified at 320px, 768px, 1440px widths | ☐ |
-| QA-06 | Map marker popups display correct content | ☐ |
-| QA-07 | Colour contrast meets WCAG 2.1 AA | ☐ |
-| QA-08 | Dashboard loads from `file://` without errors | ☐ |
-| QA-09 | Dashboard loads via `python -m http.server` | ☐ |
-| QA-10 | All external CDN libraries load correctly | ☐ |
-
----
-
-## 9. Document Revision History
-
-| Version | Date | Author | Changes |
+| Feature | Description | Priority | Phase |
 |---|---|---|---|
-| v1.0 | 2026-09-30 | Project WhaleLink Team | Initial specification — full dashboard design |
+| **CSV File Drop** | Drag-and-drop `results.csv` → live chart update via Papa Parse | 🔴 High | Sprint 3.2 |
+| **GeoJSON Upload** | Upload `whale_detections.geojson` directly in the map panel | 🔴 High | Sprint 4.1 |
+| **Dark/Light Toggle** | Tailwind `dark:` class toggled via Zustand + `localStorage` | 🟡 Medium | Sprint 3.2 |
+| **Export PDF** | `window.print()` styled print stylesheet for academic report | 🟡 Medium | Sprint 4.2 |
+| **Experiment Filter** | Checkbox group to show/hide individual experiment series on charts | 🟡 Medium | Sprint 3.2 |
+| **Risk Map Animation** | Animate AIS heatmap over time using temporal slider | 🟢 Low | Sprint 5.1 |
+| **Flask/FastAPI Backend** | REST API serving live inference on uploaded satellite images | 🟢 Low | Post-thesis |
+| **Internationalization** | `react-i18next` for Sinhala/English language toggle | 🟢 Low | Post-thesis |
 
 ---
 
-*Project WhaleLink — Web UI Specification v1.0 | Horizon Campus FIT | Module IT41028*
+## 12. Quality Assurance Checklist
+
+| # | Check | Tooling | Status |
+|---|---|---|---|
+| QA-01 | TypeScript compiles with zero errors | `tsc --noEmit` | ☐ |
+| QA-02 | No ESLint violations | `eslint src/` | ☐ |
+| QA-03 | All 5 routes render without console errors | Browser DevTools | ☐ |
+| QA-04 | Leaflet map loads and tile layer visible | MapPage visual check | ☐ |
+| QA-05 | All 6 Recharts line charts render correctly | MetricsPage visual check | ☐ |
+| QA-06 | Ablation table best-cell highlighting correct | AblationPage visual check | ☐ |
+| QA-07 | Zustand store populates from mock data on load | React DevTools | ☐ |
+| QA-08 | CSV drop → chart updates without page reload | Integration test | ☐ |
+| QA-09 | Responsive layout at 375px, 768px, 1440px widths | Browser responsive mode | ☐ |
+| QA-10 | Map marker popups render correct detection data | Click each marker | ☐ |
+| QA-11 | WCAG 2.1 AA colour contrast (shadcn/ui Radix baseline) | Axe DevTools | ☐ |
+| QA-12 | Production build `npm run build` completes cleanly | Terminal output | ☐ |
+| QA-13 | GitHub Pages deployment accessible via public URL | Browser | ☐ |
+
+---
+
+## 13. Document Revision History
+
+| Version | Date | Changes |
+|---|---|---|
+| v1.0 | 2026-09-30 | Initial specification — Vanilla HTML/CSS/JS + Leaflet.js + Chart.js |
+| v2.0 | 2026-09-30 | **Full replan to React stack** — React 18, Vite 5, TypeScript 5, Tailwind CSS v3, Recharts 2, React-Leaflet 4, shadcn/ui, Zustand 4 |
+
+---
+
+*Project WhaleLink — Web UI Specification v2.0 | Horizon Campus FIT | Module IT41028*
