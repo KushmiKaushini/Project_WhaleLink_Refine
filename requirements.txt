@@ -2,10 +2,15 @@
 # Project WhaleLink — Requirements & Dependency Specification
 # Feasibility Evaluation of Satellite-Based Blue Whale Detection (SBBWD)
 # ==============================================================================
+#
+# Installation:
+#   pip install -r requirements.txt
+#
+# For PyTorch with CUDA GPU acceleration (e.g., CUDA 12.1):
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+# ==============================================================================
 
 # --- Deep Learning & Computer Vision ---
-# For CUDA acceleration (e.g., CUDA 12.1):
-# pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
 torch>=2.0.0
 torchvision>=0.15.0
 ultralytics>=8.0.0
@@ -18,6 +23,8 @@ geopandas>=0.14.0
 shapely>=2.0.0
 pyproj>=3.6.0
 earthengine-api>=0.1.370
+google-auth>=2.0.0
+cryptography>=40.0.0
 
 # --- Scientific Computing & Utilities ---
 numpy>=1.24.0
@@ -31,3 +38,7 @@ tqdm>=4.65.0
 # --- Visualization & Cartography ---
 matplotlib>=3.7.0
 seaborn>=0.12.0
+
+# --- Optional Cloud & Experiment Tracking ---
+# roboflow>=1.1.0
+# wandb>=0.15.0

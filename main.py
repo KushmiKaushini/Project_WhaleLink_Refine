@@ -1,17 +1,18 @@
 """
 Project WhaleLink — SBBWD (Satellite-Based Blue Whale Detection)
-Master Execution Orchestrator (Phase 3 Complete)
-================================================================
+Master Execution Orchestrator (Phase 3 & Near Real-Time GEE Pipeline)
+======================================================================
 Executes the complete advanced development workflow:
-  1. Baseline YOLOv8s Training & Evaluation
-  2. Marine-Domain Augmented YOLOv8s Training
+  1. Baseline YOLOv8s Training & Evaluation (Sprint 3.1)
+  2. Marine-Domain Augmented YOLOv8s Training (Sprint 3.2)
   3. Comparative Ablation Study Export (Baseline vs. Augmented)
   4. Confidence-F1 Optimal Operating Point Sweep
-  5. SAHI Sliding-Window Batch Inference with Biological Morphometric Filtering
+  5. SAHI Sliding-Window Batch Inference with Biological Morphometric Filtering (Sprint 3.3)
   6. WGS84 Georeferenced GeoJSON & CSV Layer Generation
-  7. Detection Quality & False-Positive Audit
+  7. Near Real-Time GEE Ingestion & On-Demand Inference (Option A / Sprint 3.4)
 """
 
+import argparse
 import os
 import sys
 import time
@@ -26,21 +27,69 @@ METRICS_DIR = OUTPUTS_DIR / "metrics"
 GEOJSON_DIR = OUTPUTS_DIR / "geojson"
 PRED_DIR = OUTPUTS_DIR / "predictions"
 RUNS_DIR = PROJECT_ROOT / "runs" / "detect"
+RAW_DIR = PROJECT_ROOT / "data" / "raw"
 
 # Add src to python path
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 from train import train_model
 from evaluate import evaluate_model, run_confidence_sweep
 from infer_raw import run_advanced_inference
+from gee_downloader import fetch_latest_sentinel2_scene
 
 
 def setup_workspace():
-    for d in [METRICS_DIR, GEOJSON_DIR, PRED_DIR / "baseline", PRED_DIR / "augmented", RUNS_DIR]:
+    for d in [METRICS_DIR, GEOJSON_DIR, PRED_DIR / "baseline", PRED_DIR / "augmented", RUNS_DIR, RAW_DIR]:
         d.mkdir(parents=True, exist_ok=True)
     print("[✔] Workspace directory structure verified.")
 
 
-def main():
+def run_on_demand_gee_pipeline(weights_path=None, max_cloud=15):
+    """
+    Sprint 3.4 (Option A): Fetches newest Sentinel-2 scene from GEE and runs SAHI inference.
+    """
+    print("=" * 75)
+    print("🛰️ SPRINT 3.4: NEAR REAL-TIME GEE SATELLITE INGESTION & INFERENCE (OPTION A)")
+    print("=" * 75)
+    
+    # 1. Fetch latest scene from GEE
+    saved_path, meta = fetch_latest_sentinel2_scene(max_cloud=max_cloud)
+    if not saved_path or not saved_path.exists():
+        print("[-] Could not retrieve latest satellite scene from GEE.")
+        return
+        
+    print(f"\n[+] Ingested new scene into pipeline: {saved_path.name}")
+    
+    # 2. Determine best model weights
+    default_weights = RUNS_DIR / "exp03_augmented_small" / "weights" / "best.pt"
+    if not default_weights.exists():
+        default_weights = RUNS_DIR / "exp02_augmented_small" / "weights" / "best.pt"
+    if not default_weights.exists():
+        default_weights = "yolov8s.pt"
+    active_weights = str(weights_path or default_weights)
+    print(f"[*] Running SAHI sliding-window inference with model: {active_weights}")
+    
+    # 3. Execute SAHI inference on newly fetched scene
+    detections = run_advanced_inference(
+        weights_path=active_weights,
+        raw_dir=str(RAW_DIR),
+        conf_thresh=0.45,
+        iou_thresh=0.40,
+        tile_size=640,
+        overlap=0.25,
+        apply_morphology=True,
+        limit=0,
+        save_crops=True
+    )
+    
+    print("\n" + "=" * 75)
+    print("✅ ON-DEMAND LIVE SATELLITE INGESTION & INFERENCE COMPLETED!")
+    print(f"Latest Scene: {saved_path.name} (Acquired: {meta.get('datetime')})")
+    print(f"Total Verified Detections: {len(detections)}")
+    print(f"GeoJSON Layer: {GEOJSON_DIR / 'whale_detections.geojson'}")
+    print("=" * 75)
+
+
+def run_full_pipeline():
     print("=" * 75)
     print("🐋 PROJECT WHALELINK — ADVANCED PHASE 3 MODEL PIPELINE")
     print("=" * 75)
@@ -68,32 +117,14 @@ def main():
         marine_augment = False
         lr0 = 0.01
         patience = 15
-        workers = 4
-        seed = 42
 
-    base_model, base_res, base_dir = train_model(BaselineConfig())
-    base_weights = base_dir / "weights" / "best.pt"
-
-    print("\n▶ Evaluating Baseline Model on Test Set (432 samples)...")
-    base_metrics = evaluate_model(
-        weights_path=str(base_weights),
-        data_yaml=str(DATA_YAML),
-        split="test",
-        imgsz=640,
-        batch=16,
-        conf=0.25,
-        iou=0.6,
-        device=device,
-        exp_name="baseline_small",
-        save_csv=str(METRICS_DIR / "baseline_results.csv"),
-        save_preds=True
-    )
+    baseline_weights = train_model(BaselineConfig())
 
     # ---------------------------------------------------------
-    # 2. SPRINT 3.2: Marine-Domain Augmented Model Training
+    # 2. SPRINT 3.2: Marine Augmented YOLOv8s Training
     # ---------------------------------------------------------
     print("\n" + "=" * 55)
-    print("▶ STEP 2: Marine-Domain Augmented YOLOv8s Training (Sprint 3.2)")
+    print("▶ STEP 2: Marine-Domain Augmented Training (Sprint 3.2)")
     print("=" * 55)
 
     class AugmentedConfig:
@@ -107,40 +138,38 @@ def main():
         name = "exp02_augmented_small"
         marine_augment = True
         lr0 = 0.005
-        patience = 15
-        workers = 4
-        seed = 42
+        patience = 20
 
-    aug_model, aug_res, aug_dir = train_model(AugmentedConfig())
-    aug_weights = aug_dir / "weights" / "best.pt"
+    aug_weights = train_model(AugmentedConfig())
 
-    print("\n▶ Evaluating Augmented Model on Test Set (432 samples)...")
+    # ---------------------------------------------------------
+    # 3. Test Evaluation & Comparative Ablation Study
+    # ---------------------------------------------------------
+    print("\n" + "=" * 55)
+    print("▶ STEP 3: Test Split Evaluation & Ablation Analysis")
+    print("=" * 55)
+
+    print("[*] Evaluating EXP-01 Baseline on Test Split...")
+    base_metrics = evaluate_model(
+        weights_path=str(baseline_weights),
+        data_yaml=str(DATA_YAML),
+        split="test",
+        device=device
+    )
+
+    print("[*] Evaluating EXP-02 Marine-Augmented on Test Split...")
     aug_metrics = evaluate_model(
         weights_path=str(aug_weights),
         data_yaml=str(DATA_YAML),
         split="test",
-        imgsz=640,
-        batch=16,
-        conf=0.25,
-        iou=0.6,
-        device=device,
-        exp_name="augmented_small",
-        save_csv=None,
-        save_preds=True
+        device=device
     )
-
-    # ---------------------------------------------------------
-    # 3. Comparative Ablation Study Table
-    # ---------------------------------------------------------
-    print("\n" + "=" * 55)
-    print("▶ STEP 3: Compiling Comparative Ablation Study")
-    print("=" * 55)
 
     ablation_df = pd.DataFrame([
         {
-            "Model Configuration": "EXP-01: Baseline YOLOv8s (Standard COCO)",
+            "Model Configuration": "EXP-01: Baseline YOLOv8s (Standard)",
             "Epochs": 30,
-            "Augmentations": "Default YOLOv8",
+            "Augmentations": "Standard (Default Ultralytics)",
             "Precision": base_metrics["Precision"],
             "Recall": base_metrics["Recall"],
             "F1_Score": base_metrics["F1_Score"],
@@ -202,6 +231,24 @@ def main():
     print(f"GeoJSON Layer: {GEOJSON_DIR / 'whale_detections.geojson'}")
     print(f"Ablation Metrics: {ablation_path}")
     print("=" * 75)
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Project WhaleLink Master Orchestrator")
+    parser.add_argument("--fetch-latest", action="store_true", help="Sprint 3.4 (Option A): Query GEE, download latest Sentinel-2 scene, and run SAHI inference")
+    parser.add_argument("--max_cloud", type=int, default=15, help="Max cloud percentage for GEE live ingestion")
+    parser.add_argument("--weights", type=str, default=None, help="Path to custom model weights")
+    return parser.parse_args()
+
+
+def main():
+    args = parse_args()
+    setup_workspace()
+    
+    if args.fetch_latest:
+        run_on_demand_gee_pipeline(weights_path=args.weights, max_cloud=args.max_cloud)
+    else:
+        run_full_pipeline()
 
 
 if __name__ == "__main__":
