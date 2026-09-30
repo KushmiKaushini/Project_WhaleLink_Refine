@@ -92,7 +92,7 @@ drive.mount('/content/drive')
 ### Step 4: Verify Dataset Configuration (`data.yaml`)
 Ensure `data/yolo_dataset/data.yaml` has relative path configured:
 ```yaml
-path: ../data/yolo_dataset
+path: .  # Self-referential dataset root (data/yolo_dataset/)
 train: train/images
 val: valid/images
 test: test/images
@@ -109,6 +109,8 @@ names: ['whale']
 - **Image Size (`imgsz`):** `640`
 - **Batch Size:** `32` (Nano) / `16` (Small)
 - **Epochs:** `50`
+- **AMP (Mixed Precision):** `True`
+- **Label Smoothing:** `0.05`
 - **Optimizer:** AdamW / SGD
 - **Patience (Early Stopping):** `15`
 
@@ -120,14 +122,16 @@ model_aug.train(
     epochs=100,
     imgsz=640,
     batch=16,
-    hsv_h=0.015,       # Hue variation
-    hsv_s=0.7,         # Saturation jitter (water turbidity)
-    hsv_v=0.4,         # Value jitter (sun reflection & glare)
-    degrees=180.0,     # Full rotational invariance
-    fliplr=0.5,        # Horizontal flip
-    flipud=0.5,        # Vertical flip
-    mosaic=1.0,        # Context mosaic blending
-    mixup=0.1,         # Contrast regularization
+    amp=True,              # FP16 mixed precision acceleration
+    label_smoothing=0.05,  # Prevents overconfidence on ocean foam
+    hsv_h=0.015,           # Hue variation
+    hsv_s=0.7,             # Saturation jitter (water turbidity)
+    hsv_v=0.4,             # Value jitter (sun reflection & glare)
+    degrees=180.0,         # Full rotational invariance
+    fliplr=0.5,            # Horizontal flip
+    flipud=0.5,            # Vertical flip
+    mosaic=1.0,            # Context mosaic blending
+    mixup=0.1,             # Contrast regularization
     lr0=0.005,
     lrf=0.01,
     warmup_epochs=3.0
@@ -139,11 +143,13 @@ model_aug.train(
 ## 5. Raw GeoTIFF Inference & Georeferencing (Sprint 3.3)
 
 ### Sliding-Window Georeferencing Logic:
-1. **Window Tiling:** Reads 731 multi-temporal scenes (`data/raw/*.tif`) using 640×640 tiles with 20% spatial overlap.
-2. **Confidence Filtering:** Filters detections with confidence score $\ge 0.50$.
-3. **Affine Conversion:** Transforms bounding box pixel coordinates into real-world geographic coordinates $(Lon, Lat)$ using the GeoTIFF affine matrix:
+1. **Window Tiling (SAHI):** Reads 731 multi-temporal scenes (`data/raw/*.tif`) using 640×640 tiles with 25% spatial overlap.
+2. **Biological Morphometric Filter:** Validates aspect ratio ($1.8 \le AR \le 5.8$) to reject wave crests ($AR < 1.3$) and linear boat wakes ($AR > 6.0$).
+3. **Confidence Filtering:** Filters candidate detections with confidence score $\ge 0.45$.
+4. **Global NMS:** Suppresses boundary duplicate detections across overlapping tile seams with IoU threshold 0.40.
+5. **Affine Conversion:** Transforms bounding box pixel coordinates into real-world geographic coordinates $(Lon, Lat)$ using the GeoTIFF affine matrix:
    $$\begin{bmatrix} Lon \\ Lat \end{bmatrix} = \text{AffineTransform} \times \begin{bmatrix} x_{px} \\ y_{px} \end{bmatrix}$$
-4. **GeoJSON Export:** Writes detection points with acquisition date, grid ID, and confidence to `outputs/geojson/whale_detections.geojson`.
+6. **GeoJSON Export:** Writes detection points with acquisition date, grid ID, and confidence to `outputs/geojson/whale_detections.geojson`.
 
 ---
 
