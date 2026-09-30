@@ -10,9 +10,9 @@
 | **Program** | BSc (Hons.) in Information Technology (Module IT41028) |
 | **Team** | H M C M Bandara (ITBIN-2211-0148) · K K K Ekanayake (ITBIN-2211-0184) |
 | **Primary Supervisor** | Shirmila Siriweera (`shirmila@horizoncampus.edu.lk`) |
-| **Current State** | 🟡 **PHASE 3: ACTIVE DEVELOPMENT (SPRINT 3.1)** |
-| **Version** | v2.0 (Development Phase Baseline) |
-| **Date Updated** | 2026-08-22 |
+| **Current State** | 🟡 **PHASE 3: ACTIVE DEVELOPMENT (SPRINT 3.3–3.4)** |
+| **Version** | v3.0 (GEE Live Ingestion + Sprint 3.4 Complete) |
+| **Date Updated** | 2026-10-01 |
 
 ---
 
@@ -30,8 +30,10 @@
 | 7 | [📓 **07_Colab_Training_And_Execution_Guide.md**](./07_Colab_Training_And_Execution_Guide.md) | Complete Google Colab GPU training & execution guide | 🟢 v1.0 |
 | 8 | [🖥️ **08_Web_UI_Specification.md**](./08_Web_UI_Specification.md) | Full technical spec for the SBBWD analytics dashboard (React, Vite, TypeScript, Recharts) | 🟢 v2.0 |
 | 9 | [🔐 **09_Environment_And_API_Setup_Guide.md**](./09_Environment_And_API_Setup_Guide.md) | Step-by-step account creation & `.env` configuration (GEE, CDSE, Roboflow, AIS, W&B) | 🟢 v1.0 |
-| 10 | [📓 **Google Colab Notebooks**](../notebooks/) | Interactive Colab GPU training & inference notebooks | 🟢 v1.0 |
-| — | [🌐 **Dashboard (Web UI)**](../dashboard/index.html) | Interactive browser dashboard — Detection Map, Metrics, Risk Analysis, Ablation Study | 🟢 v1.0 |
+| 10 | [🗺️ **10_UI_Development_Master_Plan.md**](./10_UI_Development_Master_Plan.md) | Comprehensive UI development lifecycle, sprint work packages, and QA protocol | 🟢 v2.0 |
+| 11 | [🛰️ **11_Realtime_Monitoring_Platform_Master_Plan.md**](./11_Realtime_Monitoring_Platform_Master_Plan.md) | Near real-time SBBWD, AIS fusion, CPA early warning & conservation platform | 🟢 v2.0 |
+| 12 | [📓 **Google Colab Notebooks**](../notebooks/) | Interactive Colab GPU training & inference notebooks | 🟢 v1.0 |
+| — | [🌐 **Dashboard (Web UI)**](../dashboard/index.html) | Interactive browser dashboard — Detection Map, Metrics, Risk Analysis, Ablation Study | 🟢 v2.0 |
 
 ---
 

@@ -66,10 +66,23 @@ flowchart LR
 
 | Work Item ID | Technical Task | Deliverable | Acceptance Criteria |
 |---|---|---|---|
-| **DEV-310** | Develop GeoTIFF tiling & sliding window inference module | `inference_raw.py` | Handles 731 `.tif` scenes, preserves geospatial metadata |
-| **DEV-311** | Execute batched inference with confidence filtering ($\ge 0.50$) | Detections JSON/CSV | Extracted bounding boxes, confidence scores, image timestamps |
+| **DEV-310** | Develop GeoTIFF tiling & sliding window inference module | `infer_raw.py` | Handles 731 `.tif` scenes, preserves geospatial metadata |
+| **DEV-311** | Execute batched inference with confidence filtering ($\ge 0.45$) | Detections JSON/CSV | Extracted bounding boxes, confidence scores, image timestamps |
 | **DEV-312** | Extract spatial coordinates from detected positive samples | `whale_detections.geojson` | Valid geographic points ready for GIS import |
 | **DEV-313** | Visual verification & false positive audit | Audit Log | Review sample of top detections for wave/cloud false alarms |
+
+---
+
+### 🌐 Sprint 3.4 — Near Real-Time GEE Satellite Ingestion & On-Demand Inference (Option A) (Week 7–8)
+
+**Goal:** Implement automated on-demand ingestion of newest Copernicus Sentinel-2 Level-2A imagery via Google Earth Engine and execute real-time SAHI detection.
+
+| Work Item ID | Technical Task | Deliverable | Acceptance Criteria |
+|---|---|---|---|
+| **DEV-314** | Implement GEE Sentinel-2 image downloader module | `src/gee_downloader.py` | Queries latest low-cloud scene, extracts RGB/NIR bands, saves georeferenced GeoTIFF to `data/raw/` |
+| **DEV-315** | Implement on-demand CLI trigger (`--fetch-latest`) | `main.py --fetch-latest` | One-command end-to-end flow: GEE Query → Download → SAHI Inference → GeoJSON |
+| **DEV-316** | Incremental GeoJSON detection appending | `whale_detections.geojson` | Automatically appends new surfacing events without duplicating existing coordinates |
+| **DEV-317** | End-to-end integration test with Google Earth Engine API | Automated Test Report | Verified on live Sentinel-2 imagery with <15% cloud cover |
 
 ---
 
