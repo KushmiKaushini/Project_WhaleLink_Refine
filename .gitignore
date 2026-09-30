@@ -87,6 +87,7 @@ data/ais/
 
 # Geospatial datasets & vector layers
 *.geojson
+!qgis/*.geojson
 *.gpkg
 *.shp
 *.shx

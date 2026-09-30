@@ -84,26 +84,26 @@
 
 ---
 
-## 🔴 UPCOMING PHASE 4 — AIS DATA PROCESSING & SPATIAL RISK OVERLAY
+## 🟢 ACTIVE PHASE 4 — AIS DATA PROCESSING & SPATIAL RISK OVERLAY
 
 ### Sprint 4.1: AIS Processing & Vessel Density (Week 8)
 
 | # | Task | Priority | Owner | Status | Details / Commands |
 |---|---|---|---|---|---|
-| **4.1** | Parse and clean AIS vessel trajectory data for Southern Sri Lanka corridor | 🔴 Critical | Both | 🔴 | Filter invalid coordinates and speed outliers |
-| **4.2** | Generate Kernel Density Estimation (KDE) / Heatmap raster of shipping lanes | 🔴 Critical | Both | 🔴 | Compute vessel passages per $km^2$ |
-| **4.3** | Categorize traffic by vessel type (cargo, tanker, fishing, passenger) | 🟡 Medium | Both | 🔴 | Distinguish high-risk commercial vessels |
-| **4.4** | Export density raster as GeoTIFF for QGIS ingestion | 🟠 High | Both | 🔴 | Save to `outputs/maps/vessel_density_kde.tif` |
+| **4.1** | Parse and clean AIS vessel trajectory data for Southern Sri Lanka corridor | 🔴 Critical | Both | 🟢 Done | `src/spatial_risk.py` loads & cleans 3,500 records in `data/ais/` |
+| **4.2** | Generate Kernel Density Estimation (KDE) / Heatmap raster of shipping lanes | 🔴 Critical | Both | 🟢 Done | 2D Gaussian KDE smoothing across Dondra Head corridor |
+| **4.3** | Categorize traffic by vessel type (cargo, tanker, fishing, passenger) | 🟡 Medium | Both | 🟢 Done | Categorizes container, tanker, bulk carrier, fishing distributions |
+| **4.4** | Export density raster as GeoTIFF for QGIS ingestion | 🟠 High | Both | 🟢 Done | Saved to `outputs/maps/vessel_density_kde.tif` in EPSG:4326 |
 
-### Sprint 4.2: QGIS Spatial Overlay & Risk Zone Delineation (Week 9)
+### Sprint 4.2: Spatial Overlay & Risk Zone Delineation (Week 9)
 
 | # | Task | Priority | Owner | Status | Details / Commands |
 |---|---|---|---|---|---|
-| **4.5** | Set up QGIS master workspace (`qgis/whale_risk_analysis.qgz`) | 🔴 Critical | Both | 🔴 | Layer CRS: EPSG:4326 / UTM Zone 44N |
-| **4.6** | Load layers: Coastline, Shipping Lanes, AIS KDE raster, Whale Detections | 🔴 Critical | Both | 🔴 | Organize thematic styling |
-| **4.7** | Perform spatial intersect / density extraction at whale occurrence points | 🔴 Critical | Both | 🔴 | Quantify vessel density at detected whale points |
-| **4.8** | Delineate high-risk collision zones (Hotspots) | 🔴 Critical | Both | 🔴 | High vessel density + high whale occurrence |
-| **4.9** | Export publication-ready cartographic maps (300 DPI) | 🟠 High | Both | 🔴 | Final figures for thesis chapters |
+| **4.5** | Set up QGIS master workspace (`qgis/whale_risk_analysis.qgz`) | 🔴 Critical | Both | 🟢 Done | `qgis/setup_qgis_project.py` builds `qgis/whale_risk_analysis.qgs` |
+| **4.6** | Load layers: Coastline, Shipping Lanes, AIS KDE raster, Whale Detections | 🔴 Critical | Both | 🟢 Done | Configured pre-loaded layer stack in EPSG:4326 |
+| **4.7** | Perform spatial intersect / density extraction at whale occurrence points | 🔴 Critical | Both | 🟢 Done | Mathematical model $S_i = \text{Norm}(D_i) \times \text{Norm}(W_i)$ implemented |
+| **4.8** | Delineate high-risk collision zones (Hotspots) & TSS shift analysis | 🔴 Critical | Both | 🟢 Done | Evaluated Current TSS vs. Proposed 15nm South TSS shift |
+| **4.9** | Export publication-ready cartographic maps (300 DPI) | 🟠 High | Both | 🟢 Done | Saved to `outputs/maps/collision_risk_hotspots.png` (300 DPI) |
 
 ---
 
@@ -133,11 +133,11 @@
 
 ```
 Total Project Tasks:   45 Tasks
-Completed Tasks:       22 Tasks (49%) [Phases 1, 2 complete + Sprint 3.1/3.2/3.3/3.4 infrastructure]
-Pending Colab Runs:     4 Tasks (9%)  [Tasks 3.4, 3.5, 3.9, 3.15, 3.17 — require Colab GPU]
-Pending Development:   19 Tasks (42%) [Sprints 4.1–5.2]
+Completed Tasks:       31 Tasks (69%) [Phases 1, 2, Sprint 3.1–3.4 infra + Phase 4 Spatial & QGIS Complete]
+Pending Colab Runs:     4 Tasks (9%)  [Tasks 3.4, 3.5, 3.9, 3.15, 3.17 — Colab GPU execution]
+Pending Development:   10 Tasks (22%) [Phase 5 Thesis Documentation & Review]
 ```
 
 ---
 
-*Project WhaleLink — Master To-Do List v2.0 | Updated for Active Development*
+*Project WhaleLink — Master To-Do List v3.0 | Updated for Active Development*
