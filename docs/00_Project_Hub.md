@@ -26,6 +26,12 @@
 | 3 | [✅ **03_Master_ToDo_List.md**](./03_Master_ToDo_List.md) | Granular sprint-by-sprint task tracker (Phase 1–2 done, Phase 3 active) | 🟢 v2.0 |
 | 4 | [⚠️ **04_Risk_Register.md**](./04_Risk_Register.md) | Reassessed risk register (data risks resolved; ML/GIS technical risks active) | 🟢 v2.0 |
 | 5 | [⚙️ **05_Development_Phase_Specification.md**](./05_Development_Phase_Specification.md) | Complete engineering blueprint (YOLOv8 training, inference, QGIS schema) | 🟢 v1.0 |
+| 6 | [📄 **06_Research_Proposal_Horizon_Campus.pdf**](./06_Research_Proposal_Horizon_Campus.pdf) | Approved academic research proposal document | 🟢 Approved |
+| 7 | [📓 **07_Colab_Training_And_Execution_Guide.md**](./07_Colab_Training_And_Execution_Guide.md) | Complete Google Colab GPU training & execution guide | 🟢 v1.0 |
+| 8 | [🖥️ **08_Web_UI_Specification.md**](./08_Web_UI_Specification.md) | Full technical spec for the SBBWD analytics dashboard (React, Vite, TypeScript, Recharts) | 🟢 v2.0 |
+| 9 | [🔐 **09_Environment_And_API_Setup_Guide.md**](./09_Environment_And_API_Setup_Guide.md) | Step-by-step account creation & `.env` configuration (GEE, CDSE, Roboflow, AIS, W&B) | 🟢 v1.0 |
+| 10 | [📓 **Google Colab Notebooks**](../notebooks/) | Interactive Colab GPU training & inference notebooks | 🟢 v1.0 |
+| — | [🌐 **Dashboard (Web UI)**](../dashboard/index.html) | Interactive browser dashboard — Detection Map, Metrics, Risk Analysis, Ablation Study | 🟢 v1.0 |
 
 ---
 
@@ -63,7 +69,7 @@ python -c "import torch; print('CUDA Available:', torch.cuda.is_available()); pr
 ### Step 2: Validate `data.yaml` Path
 Ensure `data/yolo_dataset/data.yaml` has the absolute path:
 ```yaml
-path: D:/AI_Projects/Project_WhaleLink_Refine/data/yolo_dataset
+path: ../data/yolo_dataset
 ```
 
 ### Step 3: Run Baseline Training (YOLOv8 Nano / Small)

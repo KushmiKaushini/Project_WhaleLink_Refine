@@ -50,7 +50,7 @@ The active YOLOv8 configuration file located at `data/yolo_dataset/data.yaml` mu
 
 ```yaml
 # Dataset root directory
-path: D:/AI_Projects/Project_WhaleLink_Refine/data/yolo_dataset
+path: ../data/yolo_dataset  # Dataset root directory relative to workspace
 
 # Dataset split relative paths
 train: train/images

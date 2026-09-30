@@ -32,6 +32,17 @@ ENV/
 env.bak/
 venv.bak/
 
+# --- Environment Variables & Secrets ---
+.env
+.env.local
+.env.*.local
+credentials/
+.credentials/
+*.key
+*.pem
+*service_account*.json
+!/.env.sample
+
 # --- Datasets & Imagery (All Raw, Processed, and Annotations) ---
 data/
 datasets/
