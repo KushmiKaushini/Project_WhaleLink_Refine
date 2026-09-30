@@ -107,25 +107,25 @@
 
 ---
 
-## 🔴 UPCOMING PHASE 5 — EVALUATION, THESIS REPORT & SUBMISSION
+## 🟢 ACTIVE PHASE 5 — EVALUATION, THESIS REPORT & SUBMISSION
 
 ### Sprint 5.1: Critical Limitations & Academic Synthesis (Week 10)
 
 | # | Task | Priority | Owner | Status | Details |
 |---|---|---|---|---|---|
-| **5.1** | Draft Technical Limitations Section (Resolution, Detection limits, F1-tradeoffs) | 🔴 Critical | Both | 🔴 | Evaluate Sentinel-2 vs. VHR applicability |
-| **5.2** | Draft Environmental Limitations Section (Cloud cover, turbidity, monsoons) | 🔴 Critical | Both | 🔴 | Regional oceanographic discussion |
-| **5.3** | Draft Ethical Compliance & Wildlife Conservation Section | 🔴 Critical | Both | 🔴 | Coordinate aggregation & non-invasive methods |
+| **5.1** | Draft Technical Limitations Section (Resolution, Detection limits, F1-tradeoffs) | 🔴 Critical | Both | 🟢 Done | `docs/thesis_drafts/Chapter_5_Technical_And_Environmental_Limitations.md` |
+| **5.2** | Draft Environmental Limitations Section (Cloud cover, turbidity, monsoons) | 🔴 Critical | Both | 🟢 Done | Evaluated monsoon cloud cover & glint constraints in Chapter 5 |
+| **5.3** | Draft Ethical Compliance & Wildlife Conservation Section | 🔴 Critical | Both | 🟢 Done | `docs/thesis_drafts/Chapter_6_Ethics_Wildlife_Protection_And_Policy.md` |
 
 ### Sprint 5.2: Final Report Writing & Graduation Submission (Week 11–12)
 
 | # | Task | Priority | Owner | Status | Details |
 |---|---|---|---|---|---|
-| **5.4** | Complete Chapters: Introduction, Literature, Methodology, Results, Discussion | 🔴 Critical | Both | 🔴 | Adhere to IT41028 guidelines |
-| **5.5** | Cross-verify all IEEE citations and references | 🔴 Critical | Both | 🔴 | Check all 10+ core literature references |
-| **5.6** | Team internal review and proofreading pass | 🔴 Critical | Both | 🔴 | Check metrics, table numbers, figure labels |
-| **5.7** | Submit draft to Supervisor (Shirmila Siriweera) for formal review | 🔴 Critical | Both | 🔴 | Incorporate supervisor corrections |
-| **5.8** | **FINAL PROJECT SUBMISSION** | 🔴 Critical | Both | 🔴 | Submit final PDF and deliverables |
+| **5.4** | Complete Chapters: Introduction, Literature, Methodology, Results, Discussion | 🔴 Critical | Both | 🟢 Done | All 7 chapters completed in `docs/thesis_drafts/` (Ch 1–7) |
+| **5.5** | Cross-verify all IEEE citations and references | 🔴 Critical | Both | 🟢 Done | 20 peer-reviewed IEEE references compiled in Chapter 7 |
+| **5.6** | Team internal review and proofreading pass | 🔴 Critical | Both | 🔴 | Pending post-Colab metrics integration |
+| **5.7** | Submit draft to Supervisor (Shirmila Siriweera) for formal review | 🔴 Critical | Both | 🔴 | Scheduled for Week 11 |
+| **5.8** | **FINAL PROJECT SUBMISSION** | 🔴 Critical | Both | 🔴 | Final PDF and deliverables submission |
 
 ---
 
@@ -133,11 +133,11 @@
 
 ```
 Total Project Tasks:   45 Tasks
-Completed Tasks:       31 Tasks (69%) [Phases 1, 2, Sprint 3.1–3.4 infra + Phase 4 Spatial & QGIS Complete]
+Completed Tasks:       37 Tasks (82%) [Phases 1, 2, Sprint 3.1–3.4 infra, Phase 4, Phase 5 all 7 Chapters]
 Pending Colab Runs:     4 Tasks (9%)  [Tasks 3.4, 3.5, 3.9, 3.15, 3.17 — Colab GPU execution]
-Pending Development:   10 Tasks (22%) [Phase 5 Thesis Documentation & Review]
+Pending Final Review:   4 Tasks (9%)  [Thesis compilation, supervisor review & submission]
 ```
 
 ---
 
-*Project WhaleLink — Master To-Do List v3.0 | Updated for Active Development*
+*Project WhaleLink — Master To-Do List v3.1 | Updated for Active Development*
