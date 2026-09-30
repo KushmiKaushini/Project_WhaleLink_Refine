@@ -45,9 +45,9 @@
 
 | # | Task | Priority | Owner | Status | Details / Commands |
 |---|---|---|---|---|---|
-| **3.1** | Update `data.yaml` dataset path to active repository absolute/relative path | 🔴 Critical | Both | 🟡 | `path: D:/AI_Projects/Project_WhaleLink_Refine/data/yolo_dataset` |
-| **3.2** | Verify PyTorch GPU CUDA availability and environment packages | 🔴 Critical | Both | 🟡 | `python -c "import torch; print(torch.cuda.is_available())"` |
-| **3.3** | Create automated training script `train.py` | 🔴 Critical | Both | 🔴 | Configurable args: `model`, `epochs`, `imgsz`, `batch`, `device` |
+| **3.1** | Update `data.yaml` dataset path to active repository relative path | 🔴 Critical | Both | 🟢 Done | `path: ../data/yolo_dataset` |
+| **3.2** | Verify PyTorch GPU CUDA availability and environment packages | 🔴 Critical | Both | 🟡 In Progress | `python -c "import torch; print(torch.cuda.is_available())"` |
+| **3.3** | Create automated training script `src/train.py` | 🔴 Critical | Both | 🟢 Done | Configurable args: `model`, `epochs`, `imgsz`, `batch`, `device` |
 | **3.4** | Run **Baseline Run 1**: `yolov8n.pt` (Nano), 50 epochs, imgsz=640 | 🔴 Critical | Both | 🔴 | `yolo detect train data=data.yaml model=yolov8n.pt epochs=50 imgsz=640` |
 | **3.5** | Run **Baseline Run 2**: `yolov8s.pt` (Small), 50 epochs, imgsz=640 | 🔴 Critical | Both | 🔴 | `yolo detect train data=data.yaml model=yolov8s.pt epochs=50 imgsz=640` |
 | **3.6** | Extract and log baseline performance metrics (Precision, Recall, mAP@50, mAP@50-95) | 🔴 Critical | Both | 🔴 | Save to `outputs/metrics/baseline_results.csv` |
