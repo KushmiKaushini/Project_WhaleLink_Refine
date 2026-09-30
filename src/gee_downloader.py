@@ -18,12 +18,12 @@ import sys
 import urllib.request
 from pathlib import Path
 
-from .gee_connector import (
-    DEFAULT_BBOX,
-    connect_gee,
-    get_study_area,
-    mask_s2_clouds,
-)
+try:
+    # Works when imported as package (python -m src.gee_downloader)
+    from .gee_connector import DEFAULT_BBOX, connect_gee, get_study_area, mask_s2_clouds
+except ImportError:
+    # Works when loaded via sys.path injection (main.py → sys.path.insert(0, "src"))
+    from gee_connector import DEFAULT_BBOX, connect_gee, get_study_area, mask_s2_clouds
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = PROJECT_ROOT / "data" / "raw"
