@@ -5,56 +5,64 @@
 
 | Field | Details |
 |---|---|
-| **Project** | Project WhaleLink |
-| **Version** | v2.0 (Development Phase Evaluation) |
-| **Date Updated** | 2026-08-22 |
-| **Risk Review Cycle** | Active Sprint Review |
+| **Project** | Project WhaleLink — SBBWD System |
+| **Version** | v3.0 (GEE Live Ingestion & SBBWD Evaluation) |
+| **Date Updated** | 2026-10-01 |
+| **Institution** | Horizon Campus, Faculty of Information Technology |
+| **Program** | BSc (Hons.) in Information Technology (Module IT41028) |
+| **Team** | H M C M Bandara (`ITBIN-2211-0148`) · K K K Ekanayake (`ITBIN-2211-0184`) |
+| **Supervisor** | Shirmila Siriweera (`shirmila@horizoncampus.edu.lk`) |
+| **Risk Review Cycle** | Sprint 3.4 Review |
 
 ---
 
 ## 1. Risk Evaluation & Reassessment Summary
 
-With the successful acquisition of **4,478 annotated YOLO images** (`data/yolo_dataset/`) and **731 raw satellite GeoTIFF scenes** (`data/raw/`), the initial project risks surrounding data scarcity have been **effectively resolved**. The risk profile has shifted to **model convergence, small-target detection sensitivity, false positive filtering, and spatial layer projection accuracy**.
+With the successful acquisition of **4,478 annotated YOLO images** (`data/yolo_dataset/`), **731 raw satellite GeoTIFF scenes** (`data/raw/`), and verified **Google Earth Engine (GEE)** live Sentinel-2 connectivity (214 scenes indexed), data availability and API connectivity risks are **actively controlled**.
 
 ```
 Historical vs. Current Risk Profile:
-- Data Scarcity (R01):           CRITICAL (9) ───► MITIGATED / LOW (2) 🟢
-- Raw Imagery Acquisition (R02):  CRITICAL (9) ───► MITIGATED / LOW (2) 🟢
-- Active Focus:                   Technical ML & GIS Integration Risks 🟡
+- Data Scarcity (R-HIST-01):          CRITICAL (9) ───► MITIGATED / RESOLVED 🟢
+- Raw Imagery Acquisition (R-HIST-02):CRITICAL (9) ───► MITIGATED / RESOLVED 🟢
+- YAML Path Resolution (R-DEV-05):     MEDIUM (4)   ───► RESOLVED (path: .) 🟢
+- GEE IPv6 Network Hang (R-DEV-09):    HIGH (6)     ───► MITIGATED (IPv4 patch) 🟢
+- Active Focus:                        Small-Target Sensitivity & False-Positive Auditing 🟡
 ```
 
 ---
 
 ## 2. Active Development Risk Register
 
-### 🔴 Critical & High Technical Risks
+### 🔴 High Technical Risks
 
-| Risk ID | Risk Description | Category | Likelihood | Impact | Score | Mitigation Strategy | Contingency Plan | Owner |
-|---|---|---|---|---|---|---|---|---|
-| **R-DEV-01** | **Small-Target Detection Sensitivity:** Surfacing whales occupy small bounding boxes relative to 640×640 image tiles, risking low IoU overlap | ML / Model | 3 | 3 | **9 — High** | Use high-resolution tile cropping (640×640 / 1024×1024), anchor optimization, and multiscale training in YOLOv8 | Implement feature pyramid refinement or sliced sliding-window inference (SAHI) | Both |
-| **R-DEV-02** | **Oceanic False Positives:** Breaking wave crests, whitecaps, and cloud reflections falsely predicted as whales | ML / Model | 3 | 2 | **6 — High** | Include background/negative ocean tiles in training; apply HSV/glare augmentations; enforce confidence threshold filtering ($\ge 0.50$) | Manual audit of top raw predictions; document false positive rate in limitations chapter | Both |
-| **R-DEV-03** | **GPU Memory & Compute Limits:** Training YOLOv8m/l on larger batch sizes may cause Out-Of-Memory (OOM) errors on local workstations | Compute | 2 | 3 | **6 — High** | Standardize on `yolov8s` / `yolov8n` with batch size 16/32; enable mixed precision (`fp16=True`) | Offload long training runs to Google Colab Pro / Kaggle GPU environments | Both |
-| **R-DEV-04** | **Spatial Coordinate Misalignment:** Offset between GeoTIFF pixel coordinates and AIS WGS84 geographic projection | GIS / Spatial | 2 | 3 | **6 — High** | Use GDAL/Rasterio to extract affine transform matrices; ensure consistent CRS (`EPSG:4326` or `EPSG:32644` UTM 44N) across all layers | Validate against reference coastline vectors before overlay analysis | Both |
+| Risk ID | Risk Description | Category | Likelihood | Impact | Score | Mitigation Strategy | Contingency Plan | Status |
+|---|---|---|---|---|---|---|---|:---:|
+| **R-DEV-01** | **Small-Target Detection Sensitivity:** Surfacing whales occupy small bounding boxes relative to 640×640 image tiles | ML / Model | 3 | 3 | **9 — High** | Implement Slicing Aided Hyper Inference (SAHI) with 25% overlap window in `src/infer_raw.py` | Multi-scale tile evaluation ($640\text{px}$ & $1024\text{px}$) | 🟡 Active |
+| **R-DEV-02** | **Oceanic False Positives:** Breaking wave crests, foam patches, and cloud reflections predicted as whales | ML / Model | 3 | 2 | **6 — High** | Biological morphometric filter (Aspect Ratio 1.8–5.8, area thresholds) + Marine augmentations | Manual visual inspection of top 50 detections in audit notebook | 🟡 Active |
+| **R-DEV-04** | **Spatial Coordinate Misalignment:** Offset between GeoTIFF pixel coordinates and AIS WGS84 geographic projection | GIS / Spatial | 2 | 3 | **6 — High** | Extract GDAL/Rasterio affine transform matrices; standardize on `EPSG:4326` (WGS84) | Coastline vector reference overlay check in QGIS before risk mapping | 🟡 Active |
 
 ---
 
 ### 🟡 Medium Risks
 
-| Risk ID | Risk Description | Category | Likelihood | Impact | Score | Mitigation Strategy | Contingency Plan | Owner |
-|---|---|---|---|---|---|---|---|---|
-| **R-DEV-05** | **Path Resolution Incompatibility:** Hardcoded paths in `data.yaml` pointing to absolute directory structure | Pipeline | 2 | 2 | **4 — Medium** | Update `data.yaml` to use verified absolute path (`D:/AI_Projects/Project_WhaleLink_Refine/data/yolo_dataset`) or relative paths | Automated check script before training execution | Both |
-| **R-DEV-06** | **AIS Vessel Density Data Sparsity:** Incomplete vessel coverage in specific localized coastal blocks | Data | 2 | 2 | **4 — Medium** | Interpolate trajectory points; aggregate monthly AIS records to generate steady-state KDE rasters | Supplement with open Global Fishing Watch vessel activity layers | Both |
-| **R-DEV-07** | **Overfitting to Augmented Dataset:** High training accuracy but degraded generalization on unseen raw satellite scenes | ML / Model | 2 | 2 | **4 — Medium** | Enforce early stopping (patience=20); use L2 weight decay and dropout; evaluate on held-out test split (432 samples) | Adjust augmentation intensity if validation loss diverges | Both |
+| Risk ID | Risk Description | Category | Likelihood | Impact | Score | Mitigation Strategy | Contingency Plan | Status |
+|---|---|---|---|---|---|---|---|:---:|
+| **R-DEV-06** | **AIS Vessel Density Data Sparsity:** Incomplete vessel coverage in localized coastal blocks | Data | 2 | 2 | **4 — Medium** | Aggregate multi-month AIS records into Kernel Density Estimation (KDE) raster | Supplement with Open Global Fishing Watch layers | 🟡 Active |
+| **R-DEV-07** | **Overfitting to Augmented Dataset:** High training accuracy but degraded generalization on unseen raw scenes | ML / Model | 2 | 2 | **4 — Medium** | Early stopping (patience=20), label smoothing (0.05), and evaluation on held-out 432-image test split | Adjust HSV and mosaic augmentation strengths | 🟡 Active |
+| **R-DEV-10** | **Cloud API Quota & Credential Leakage:** GEE / CDSE API limits or accidental key commits | Security | 1 | 3 | **3 — Medium** | Strict `.gitignore` rules for `credentials/` and `.env`; use `.env.sample` template | Revoke and regenerate service account keys immediately if exposed | 🟢 Controlled |
 
 ---
 
-### 🟢 Low & Mitigated Risks
+### 🟢 Resolved & Mitigated Risks
 
-| Risk ID | Risk Description | Category | Likelihood | Impact | Score | Mitigation Strategy | Status |
-|---|---|---|---|---|---|---|---|
-| **R-HIST-01** | Scarcity of annotated whale images | Data | 1 | 3 | **3 — Low** | 4,478 annotated samples secured in `data/yolo_dataset/` | 🟢 **RESOLVED** |
-| **R-HIST-02** | Satellite scene availability | Data | 1 | 3 | **3 — Low** | 731 multi-temporal scenes secured in `data/raw/` | 🟢 **RESOLVED** |
-| **R-DEV-08** | Wildlife ethics violation | Ethics | 1 | 2 | **2 — Low** | Non-invasive satellite methodology + coordinate aggregation before reporting | 🟢 **CONTROLLED** |
+| Risk ID | Risk Description | Category | Resolution Action | Final State |
+|---|---|---|---|:---:|
+| **R-HIST-01** | Scarcity of annotated whale training images | Data | 4,478 annotated samples secured in `data/yolo_dataset/` | 🟢 **RESOLVED** |
+| **R-HIST-02** | Satellite scene multi-temporal availability | Data | 731 multi-temporal scenes secured in `data/raw/` | 🟢 **RESOLVED** |
+| **R-DEV-03** | Local GPU VRAM Out-of-Memory Limits | Compute | Training offloaded to Google Colab T4 GPUs via `WhaleLink_Phase3_Colab_Master.ipynb` | 🟢 **RESOLVED** |
+| **R-DEV-05** | `data.yaml` Path Resolution Conflict | Pipeline | Set `path: .` in `data/yolo_dataset/data.yaml` to ensure self-referential path resolution | 🟢 **RESOLVED** |
+| **R-DEV-08** | Wildlife ethics and disturbance violations | Ethics | Non-invasive satellite Earth observation methodology + coordinate aggregation before reporting | 🟢 **CONTROLLED** |
+| **R-DEV-09** | GEE `ee.Initialize()` Network Hang on Linux | Network | Applied IPv4 socket DNS resolution monkey-patch at top of `src/gee_connector.py` | 🟢 **RESOLVED** |
 
 ---
 
@@ -62,19 +70,20 @@ Historical vs. Current Risk Profile:
 
 ```
 ┌────────────────────────────────────────────────────────┐
-│               DEVELOPMENT RISK DASHBOARD                │
+│               DEVELOPMENT RISK DASHBOARD (v3.0)        │
 ├───────────────────┬────────┬───────────────────────────┤
-│ Severity Level    │ Count  │ Active Risk Identifiers   │
+│ Severity Level    │ Count  │ Identifiers               │
 ├───────────────────┼────────┼───────────────────────────┤
-│ 🔴 Critical / High│ 4      │ R-DEV-01, R-DEV-02,       │
-│                   │        │ R-DEV-03, R-DEV-04        │
-│ 🟡 Medium         │ 3      │ R-DEV-05, R-DEV-06,       │
-│                   │        │ R-DEV-07                  │
-│ 🟢 Low / Resolved │ 3      │ R-HIST-01, R-HIST-02,     │
-│                   │        │ R-DEV-08                  │
+│ 🔴 Critical / High│ 3      │ R-DEV-01, R-DEV-02,       │
+│                   │        │ R-DEV-04                  │
+│ 🟡 Medium         │ 3      │ R-DEV-06, R-DEV-07,       │
+│                   │        │ R-DEV-10                  │
+│ 🟢 Resolved / Low │ 6      │ R-HIST-01, R-HIST-02,     │
+│                   │        │ R-DEV-03, R-DEV-05,       │
+│                   │        │ R-DEV-08, R-DEV-09        │
 └───────────────────┴────────┴───────────────────────────┘
 ```
 
 ---
 
-*Project WhaleLink — Risk Register v2.0 | Development Phase Baseline*
+*Project WhaleLink — Risk Register v3.0 | Horizon Campus Faculty of Information Technology*
