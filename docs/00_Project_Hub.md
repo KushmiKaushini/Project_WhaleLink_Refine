@@ -10,9 +10,9 @@
 | **Program** | BSc (Hons.) in Information Technology (Module IT41028) |
 | **Team** | H M C M Bandara (ITBIN-2211-0148) · K K K Ekanayake (ITBIN-2211-0184) |
 | **Primary Supervisor** | Shirmila Siriweera (`shirmila@horizoncampus.edu.lk`) |
-| **Current State** | 🟡 **PHASE 3: ACTIVE DEVELOPMENT (SPRINT 3.1)** |
-| **Version** | v2.0 (Development Phase Baseline) |
-| **Date Updated** | 2026-08-22 |
+| **Current State** | 🟡 **PHASE 3: ACTIVE DEVELOPMENT (SPRINT 3.3–3.4)** |
+| **Version** | v3.0 (GEE Live Ingestion + Sprint 3.4 Complete) |
+| **Date Updated** | 2026-10-01 |
 
 ---
 

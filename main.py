@@ -118,7 +118,8 @@ def run_full_pipeline():
         lr0 = 0.01
         patience = 15
 
-    baseline_weights = train_model(BaselineConfig())
+    _, _, baseline_run_dir = train_model(BaselineConfig())
+    baseline_weights = baseline_run_dir / "weights" / "best.pt"
 
     # ---------------------------------------------------------
     # 2. SPRINT 3.2: Marine Augmented YOLOv8s Training
@@ -140,7 +141,8 @@ def run_full_pipeline():
         lr0 = 0.005
         patience = 20
 
-    aug_weights = train_model(AugmentedConfig())
+    _, _, aug_run_dir = train_model(AugmentedConfig())
+    aug_weights = aug_run_dir / "weights" / "best.pt"
 
     # ---------------------------------------------------------
     # 3. Test Evaluation & Comparative Ablation Study
