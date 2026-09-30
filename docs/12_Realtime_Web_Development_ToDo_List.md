@@ -45,8 +45,8 @@
 
 ### 1.1 Monorepo Workspace Scaffolding
 - [x] **TODO-101**: Initialize `pnpm-workspace.yaml` and `turbo.json` with pipeline task definitions (`build`, `dev`, `lint`, `type-check`).
-- [ ] **TODO-102**: Structure `apps/web`, `apps/api`, `apps/cron-ingestion`, and `packages/*` folders.
-- [ ] **TODO-103**: Configure shared base configurations in `packages/config/`:
+- [x] **TODO-102**: Structure `apps/web`, `apps/api`, `apps/cron-ingestion`, and `packages/*` folders.
+- [x] **TODO-103**: Configure shared base configurations in `packages/config/`:
   - `tsconfig.base.json` (strict typing, ES2022, path aliases).
   - `tailwind.preset.js` (custom `ocean-950` to `ocean-500` marine tokens).
   - `.eslintrc.js` & Prettier configs.
