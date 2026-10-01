@@ -1,0 +1,32 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# Project WhaleLink — Backend Dockerfile
+# FastAPI + Uvicorn (Python 3.11 slim)
+# ──────────────────────────────────────────────────────────────────────────────
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# System deps for rasterio, opencv, geopandas
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        gdal-bin libgdal-dev libgeos-dev libproj-dev \
+        libgl1-mesa-glx libglib2.0-0 curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Python deps — copy requirements first for layer caching
+COPY requirements.txt requirements-backend.txt ./
+RUN pip install --no-cache-dir -r requirements.txt -r requirements-backend.txt
+
+# Copy project source
+COPY src/   ./src/
+COPY backend/ ./backend/
+COPY credentials/ ./credentials/
+COPY outputs/ ./outputs/
+COPY data/ ./data/
+COPY .env .env
+
+ENV PYTHONPATH=/app
+ENV PYTHONUNBUFFERED=1
+
+EXPOSE 8000
+
+CMD ["uvicorn", "backend.api.main:app", "--host", "0.0.0.0", "--port", "8000", "--log-level", "info"]

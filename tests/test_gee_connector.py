@@ -21,13 +21,13 @@ class TestGEEConfiguration(unittest.TestCase):
     """Tests for GEE connector configuration and study area parameters."""
 
     def test_default_study_area_bbox(self):
-        """Verify Dondra Head bounding box coordinates [minLon, minLat, maxLon, maxLat]."""
+        """Verify Sri Lanka Island-Wide bounding box coordinates [minLon, minLat, maxLon, maxLat]."""
         min_lon, min_lat, max_lon, max_lat = DEFAULT_BBOX
         
-        self.assertAlmostEqual(min_lon, 79.80, places=2)
-        self.assertAlmostEqual(min_lat, 5.20, places=2)
-        self.assertAlmostEqual(max_lon, 81.60, places=2)
-        self.assertAlmostEqual(max_lat, 6.20, places=2)
+        self.assertAlmostEqual(min_lon, 79.00, places=2)
+        self.assertAlmostEqual(min_lat, 5.00, places=2)
+        self.assertAlmostEqual(max_lon, 82.50, places=2)
+        self.assertAlmostEqual(max_lat, 10.20, places=2)
         self.assertGreater(max_lon, min_lon)
         self.assertGreater(max_lat, min_lat)
 

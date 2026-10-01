@@ -8,44 +8,54 @@ import MetricsPage from '@/pages/MetricsPage'
 import MapPage from '@/pages/MapPage'
 import RiskPage from '@/pages/RiskPage'
 import AblationPage from '@/pages/AblationPage'
+import AlertsPage from '@/pages/AlertsPage'
+import LivePage from '@/pages/LivePage'
+import ReplayPage from '@/pages/ReplayPage'
+import SeverityAlertBanner from '@/components/alerts/SeverityAlertBanner'
 import { useDashboardStore } from '@/store/useDashboardStore'
-import { MOCK_EXPERIMENTS, MOCK_DETECTIONS, MOCK_RISK_SUMMARY } from '@/lib/mockData'
 
 /**
- * Root application component.
- *
- * On mount, seeds the Zustand store with representative mock data so all panels
- * are functional before real training CSV / GeoJSON files are available.
- * Switching to real data requires only dropping files into public/data/ — no
- * component changes (see docs/08_Web_UI_Specification.md §8.3).
+ * WhaleLink SBBWD Analytics Console — Master SaaS Application Component
  */
 export default function App() {
-  const { setExperiments, setDetections, setRiskSummary } = useDashboardStore()
+  const fetchAll = useDashboardStore((s) => s.fetchAll)
 
   useEffect(() => {
-    setExperiments(MOCK_EXPERIMENTS)
-    setDetections(MOCK_DETECTIONS)
-    setRiskSummary(MOCK_RISK_SUMMARY)
-  }, [setExperiments, setDetections, setRiskSummary])
+    // Attempt to load real data from backend; falls back to mock data on failure
+    fetchAll()
+  }, [fetchAll])
 
   return (
-    <div className="min-h-screen bg-ocean-950 text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans antialiased">
+      {/* SaaS Navigation Header */}
       <AppHeader />
 
+      {/* Global Severity Alert Banner */}
+      <SeverityAlertBanner />
+
+      {/* Main App Workspace */}
       <div className="flex flex-1 overflow-hidden">
+        {/* Sidebar Navigation */}
         <Sidebar />
 
-        <main className="flex-1 overflow-y-auto p-6">
-          <Routes>
-            <Route path="/"         element={<OverviewPage />} />
-            <Route path="/metrics"  element={<MetricsPage />} />
-            <Route path="/map"      element={<MapPage />} />
-            <Route path="/risk"     element={<RiskPage />} />
-            <Route path="/ablation" element={<AblationPage />} />
-          </Routes>
+        {/* Scrollable View Content */}
+        <main className="flex-1 overflow-y-auto p-6 md:p-8 bg-slate-50">
+          <div className="max-w-7xl mx-auto space-y-6">
+            <Routes>
+              <Route path="/" element={<OverviewPage />} />
+              <Route path="/live" element={<LivePage />} />
+              <Route path="/replay" element={<ReplayPage />} />
+              <Route path="/alerts" element={<AlertsPage />} />
+              <Route path="/map" element={<MapPage />} />
+              <Route path="/risk" element={<RiskPage />} />
+              <Route path="/metrics" element={<MetricsPage />} />
+              <Route path="/ablation" element={<AblationPage />} />
+            </Routes>
+          </div>
         </main>
       </div>
 
+      {/* SaaS Status Footer */}
       <AppFooter />
     </div>
   )

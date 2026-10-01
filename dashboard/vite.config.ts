@@ -7,6 +7,21 @@ export default defineConfig({
   resolve: {
     alias: { '@': path.resolve(__dirname, './src') },
   },
+  server: {
+    proxy: {
+      // REST API
+      '/api': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
+      // WebSocket
+      '/ws': {
+        target: 'ws://localhost:8000',
+        ws: true,
+        changeOrigin: true,
+      },
+    },
+  },
   build: {
     outDir: 'dist',
     rollupOptions: {
@@ -20,3 +35,4 @@ export default defineConfig({
     },
   },
 })
+

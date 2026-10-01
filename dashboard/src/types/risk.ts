@@ -1,20 +1,28 @@
-/** Tri-level risk classification (spec §4.4, §6.3) */
-export type RiskLevel = 'low' | 'moderate' | 'high'
+export type RiskLevel = 'CRITICAL' | 'HIGH' | 'MODERATE' | 'LOW'
 
-/** Properties of each spatial risk zone polygon */
-export interface RiskZoneProperties {
-  risk_level: RiskLevel
-  /** Normalised risk score 0.0–1.0: S_i = D_i × W_i */
+export interface RiskSector {
+  sector_id: string
+  lon: number
+  lat: number
   risk_score: number
-  label: string
-  area_km2: number
-  whale_events: number
-  avg_vessel_density: number
+  tier: RiskLevel
+  whale_count: number
+  vessel_density: number
 }
 
-/** Aggregated counts used by RiskDonutChart and RiskStatsTable */
+export interface CorridorStats {
+  lat_range: string
+  mean_daily_vessels: number
+  mean_vessel_speed_knots: number
+  mean_risk_score: number
+  risk_level: string
+}
+
 export interface RiskSummary {
-  low:      { count: number; area_km2: number; whale_events: number }
-  moderate: { count: number; area_km2: number; whale_events: number }
-  high:     { count: number; area_km2: number; whale_events: number }
+  study_area: string
+  bounding_box: [number, number, number, number]
+  current_tss_corridor: CorridorStats
+  proposed_tss_corridor: CorridorStats
+  risk_reduction_percentage: number
+  top_risk_sectors: RiskSector[]
 }

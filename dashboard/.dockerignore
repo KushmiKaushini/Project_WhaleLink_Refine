@@ -1,0 +1,34 @@
+# WhaleLink Dashboard — Docker Ignore
+# Excludes files that must not be copied into the builder image.
+
+# Node modules — reinstalled inside container via npm ci
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Vite dev cache and build output (rebuilt inside container)
+dist/
+.vite/
+
+# Environment secrets — never bake into the image
+.env
+.env.*
+!.env.example
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Git history (not needed for build)
+.git/
+.gitignore
+
+# Test artifacts
+coverage/
+*.test.ts
+*.spec.ts
