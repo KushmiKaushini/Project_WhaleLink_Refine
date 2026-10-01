@@ -84,16 +84,57 @@ class Settings(BaseSettings):
     def active_model_weights(self) -> str:
         from pathlib import Path
         p = Path(self.MODEL_WEIGHTS)
-        if p.exists():
+        if p.exists() and p.stat().st_size > 0:
             return str(p)
-        # Fallback chain
-        for alt in [
-            PROJECT_ROOT / "runs" / "detect" / "exp02_augmented_small" / "weights" / "best.pt",
-            PROJECT_ROOT / "runs" / "detect" / "exp01_baseline_small" / "weights" / "best.pt",
-        ]:
-            if alt.exists():
+        # Fallback chain across known experiment and weights folders
+        candidates = [
+            PROJECT_ROOT / "runs" / "detect" / "exp03_augmented_small" / "weights" / "best.pt",
+            PROJECT_ROOT / "runs" / "detect" / "exp03_augmented_small-2" / "weights" / "best.pt",
+            PROJECT_ROOT / "runs" / "detect" / "runs" / "detect" / "exp03_augmented_small-2" / "weights" / "best.pt",
+            PROJECT_ROOT / "runs" / "detect" / "exp02_baseline_small" / "weights" / "best.pt",
+            PROJECT_ROOT / "runs" / "detect" / "runs" / "detect" / "exp02_baseline_small" / "weights" / "best.pt",
+            PROJECT_ROOT / "runs" / "detect" / "exp01_baseline_nano" / "weights" / "best.pt",
+            PROJECT_ROOT / "runs" / "detect" / "runs" / "detect" / "exp01_baseline_nano" / "weights" / "best.pt",
+            PROJECT_ROOT / "runs" / "detect" / "exp01_baseline_nano-2" / "weights" / "best.pt",
+            PROJECT_ROOT / "runs" / "detect" / "runs" / "detect" / "exp01_baseline_nano-2" / "weights" / "best.pt",
+            PROJECT_ROOT / "weights" / "yolo26n.pt",
+            PROJECT_ROOT / "yolov8s.pt",
+            PROJECT_ROOT / "yolov8n.pt",
+        ]
+        for alt in candidates:
+            if alt.exists() and alt.stat().st_size > 0:
                 return str(alt)
         return self.FALLBACK_WEIGHTS
+
+    @property
+    def discovered_models(self) -> list[dict]:
+        """Scan and return all detected YOLO weights in the workspace."""
+        from pathlib import Path
+        models = []
+        seen = set()
+
+        search_dirs = [
+            PROJECT_ROOT / "runs" / "detect",
+            PROJECT_ROOT / "weights",
+            PROJECT_ROOT,
+        ]
+        for sdir in search_dirs:
+            if not sdir.exists():
+                continue
+            for pt in sdir.glob("**/*.pt"):
+                if ".venv" in str(pt) or str(pt) in seen:
+                    continue
+                seen.add(str(pt))
+                size_mb = round(pt.stat().st_size / (1024 * 1024), 2)
+                exp_name = pt.parent.parent.name if pt.parent.name == "weights" else pt.stem
+                models.append({
+                    "name": exp_name,
+                    "filename": pt.name,
+                    "path": str(pt),
+                    "size_mb": size_mb,
+                    "is_active": str(pt) == self.active_model_weights,
+                })
+        return models
 
 
 @lru_cache

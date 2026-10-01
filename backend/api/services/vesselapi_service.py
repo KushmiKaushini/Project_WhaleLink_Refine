@@ -282,11 +282,11 @@ async def check_vesselapi_status() -> dict:
     }
     url = f"{base_url.rstrip('/')}/location/vessels/bounding-box"
 
-    t0 = datetime.datetime.utcnow()
+    t0 = datetime.datetime.now(datetime.timezone.utc)
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
             resp = await client.get(url, headers=headers, params=params)
-            latency_ms = round((datetime.datetime.utcnow() - t0).total_seconds() * 1000, 1)
+            latency_ms = round((datetime.datetime.now(datetime.timezone.utc) - t0).total_seconds() * 1000, 1)
 
             if resp.status_code == 200:
                 payload = resp.json()

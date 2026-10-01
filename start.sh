@@ -254,35 +254,33 @@ fi
 # ══════════════════════════════════════════════════════════════════════════════
 # STEP 7 — YOLO Model Weights
 # ══════════════════════════════════════════════════════════════════════════════
-step "7/9  YOLO Model Weights"
+step "7/9  YOLO Model Weights & Computer Vision Models"
 
-# Query active weights path from config
-WEIGHTS_PATH=$(python - 2>/dev/null <<'PYEOF'
+python - <<'PYEOF' 2>/dev/null
 import sys
 sys.path.insert(0, ".")
+from pathlib import Path
 try:
     from backend.api.core.config import get_settings
-    print(get_settings().active_model_weights)
-except Exception as e:
-    print(f"ERROR:{e}")
-PYEOF
-)
+    st = get_settings()
+    active = st.active_model_weights
+    p = Path(active)
+    if p.exists():
+        size_mb = round(p.stat().st_size / (1024 * 1024), 2)
+        print(f"  \033[0;32m✔\033[0m  Active Model Weights: \033[1m{p.parent.parent.name}/{p.name}\033[0m [{size_mb} MB]")
+        print(f"     Path: {active}")
+    else:
+        print(f"  \033[1;33m⚠\033[0m  Active model weights not found: {active}")
 
-if [[ "$WEIGHTS_PATH" == ERROR* ]]; then
-    warn "Could not load config to check weights: ${WEIGHTS_PATH/ERROR:/}"
-    WARN_COUNT=$((WARN_COUNT+1))
-elif [ -f "$WEIGHTS_PATH" ]; then
-    W_SIZE=$(du -sh "$WEIGHTS_PATH" 2>/dev/null | cut -f1)
-    ok "YOLO weights loaded: ${WEIGHTS_PATH##*/}  [$W_SIZE]"
-    ok "  Path: $WEIGHTS_PATH"
-elif [[ "$WEIGHTS_PATH" == *"yolov8"* ]]; then
-    warn "Custom trained weights not found — will auto-download ${WEIGHTS_PATH##*/} from Ultralytics on first inference"
-    warn "  Train weights: python src/train.py  (or download best.pt to runs/detect/exp03_augmented_small/weights/)"
-    WARN_COUNT=$((WARN_COUNT+1))
-else
-    warn "YOLO weights not found at: $WEIGHTS_PATH"
-    WARN_COUNT=$((WARN_COUNT+1))
-fi
+    discovered = st.discovered_models
+    print(f"  \033[0;32m✔\033[0m  Discovered {len(discovered)} model checkpoints in workspace:")
+    for m in discovered:
+        active_tag = " \033[0;32m(ACTIVE)\033[0m" if m["is_active"] else ""
+        print(f"     • {m['name']}/{m['filename']} [{m['size_mb']} MB]{active_tag}")
+except Exception as e:
+    print(f"  \033[1;33m⚠\033[0m  Could not scan models: {e}")
+PYEOF
+
 
 # ══════════════════════════════════════════════════════════════════════════════
 # STEP 8 — AIS / VesselAPI Connectivity Check

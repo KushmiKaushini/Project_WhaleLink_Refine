@@ -136,7 +136,29 @@ class TestBackendAPI(unittest.TestCase):
         self.assertIn("vessels", data)
         self.assertIn("count", data)
 
+    def test_models_list_endpoint(self):
+        """Test /api/v1/models endpoint."""
+        res = self.client.get("/api/v1/models")
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertIn("active_model_weights", data)
+        self.assertIn("total_models", data)
+        self.assertIn("models", data)
+        self.assertGreaterEqual(data["total_models"], 1)
+
+    def test_models_status_endpoint(self):
+        """Test /api/v1/models/status endpoint."""
+        res = self.client.get("/api/v1/models/status")
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertIn("active_model", data)
+        self.assertIn("available_models", data)
+        self.assertIn("readiness", data)
+        self.assertTrue(data["active_model"]["exists"])
+        self.assertTrue(data["active_model"]["can_load"])
+
 
 if __name__ == "__main__":
     unittest.main()
+
 
