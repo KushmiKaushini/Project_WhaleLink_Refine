@@ -221,3 +221,55 @@ async def vesselapi_vessels() -> dict:
     }
 
 
+# ─── Model Weights & Status ───────────────────────────────────────────────────
+
+@router.get("/models", summary="List all discovered YOLO models and weights")
+async def models_list() -> dict:
+    discovered = settings.discovered_models
+    return {
+        "active_model_weights": settings.active_model_weights,
+        "total_models": len(discovered),
+        "models": discovered,
+    }
+
+
+@router.get("/models/status", summary="Detailed model health and inference readiness")
+async def models_status() -> dict:
+    from pathlib import Path
+    active_path = settings.active_model_weights
+    p = Path(active_path)
+    exists = p.exists()
+    size_mb = round(p.stat().st_size / (1024 * 1024), 2) if exists else 0.0
+    
+    can_load = False
+    task = "detect"
+    classes = {}
+    error = None
+
+    if exists:
+        try:
+            from ultralytics import YOLO
+            model = YOLO(active_path)
+            can_load = True
+            task = getattr(model, "task", "detect")
+            classes = getattr(model, "names", {0: "whale"})
+        except Exception as e:
+            error = str(e)
+
+    return {
+        "active_model": {
+            "path": active_path,
+            "filename": p.name,
+            "exists": exists,
+            "size_mb": size_mb,
+            "can_load": can_load,
+            "task": task,
+            "classes": classes,
+            "error": error,
+        },
+        "available_models": settings.discovered_models,
+        "readiness": "ready" if can_load else "fallback" if exists else "unavailable",
+    }
+
+
+

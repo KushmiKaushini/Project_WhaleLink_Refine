@@ -157,22 +157,15 @@ def evaluate_vessel_collision_risk(
             if rank > max_severity_rank:
                 max_severity_rank = rank
                 highest_threat_alert = LiveCollisionAlert(
-                    alert_id=f"ALT-{int(datetime.datetime.utcnow().timestamp())}-{vessel.mmsi[-4:]}",
-                    mmsi=vessel.mmsi,
+                    alert_id=f"ALT-{int(datetime.datetime.now(datetime.timezone.utc).timestamp())}-{vessel.mmsi[-4:]}",
+                    severity=tier,
+                    vessel_mmsi=vessel.mmsi,
                     vessel_name=vessel.vessel_name,
-                    vessel_type=vessel.vessel_type,
                     whale_detection_id=whale.detection_id,
-                    tier=tier,
-                    cpa_distance_nm=cpa_nm,
-                    time_to_cpa_min=tcpa_min,
-                    current_sog_knots=vessel.sog_knots,
-                    recommended_sog_knots=recommended_speed,
-                    action_summary=action_summary,
-                    vessel_lat=vessel.lat,
-                    vessel_lon=vessel.lon,
-                    whale_lat=whale.lat,
-                    whale_lon=whale.lon,
-                    timestamp_utc=datetime.datetime.utcnow().isoformat() + "Z",
+                    cpa_m=round(cpa_nm * 1852.0, 1),
+                    tcpa_min=tcpa_min,
+                    advisory_action=action_summary,
+                    timestamp_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
                 )
 
     return highest_threat_alert, (round(min_dist_m, 1) if min_dist_m < float("inf") else None)

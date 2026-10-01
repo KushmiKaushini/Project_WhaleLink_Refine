@@ -145,9 +145,23 @@ def global_nms(candidates, iou_thresh=0.40):
     return kept
 
 
+def resolve_inference_device(preferred_device=""):
+    """Determines compatible inference device with graceful CPU fallback."""
+    if preferred_device:
+        return preferred_device
+    if torch.cuda.is_available():
+        try:
+            cap = torch.cuda.get_device_capability()
+            if cap[0] >= 7:
+                return 0
+        except Exception:
+            pass
+    return "cpu"
+
+
 def process_scene_sahi(scene_path, model, conf_thresh=0.45, iou_thresh=0.40,
                        tile_size=640, overlap=0.25, apply_morphology=True,
-                       save_crops=False):
+                       save_crops=False, device="cpu"):
     """
     Slicing Aided Hyper Inference (SAHI) with Global NMS and Morphometric Filtering.
     """
@@ -206,7 +220,7 @@ def process_scene_sahi(scene_path, model, conf_thresh=0.45, iou_thresh=0.40,
             x1 = min(width, x0 + tile_size)
             tile = img_array[y0:y1, x0:x1]
 
-            results = model.predict(source=tile, conf=conf_thresh, verbose=False)
+            results = model.predict(source=tile, conf=conf_thresh, verbose=False, device=device)
             
             for res in results:
                 boxes = res.boxes
@@ -278,12 +292,14 @@ def process_scene_sahi(scene_path, model, conf_thresh=0.45, iou_thresh=0.40,
 
 def run_advanced_inference(weights_path, raw_dir=None, conf_thresh=0.45,
                            iou_thresh=0.40, tile_size=640, overlap=0.25,
-                           apply_morphology=True, limit=0, save_crops=True):
+                           apply_morphology=True, limit=0, save_crops=True,
+                           device=""):
     """Orchestrates SAHI batch inference across all raw GeoTIFF scenes."""
     OUTPUT_GEOJSON_DIR.mkdir(parents=True, exist_ok=True)
     OUTPUT_METRICS_DIR.mkdir(parents=True, exist_ok=True)
     OUTPUT_PRED_DIR.mkdir(parents=True, exist_ok=True)
 
+    inference_device = resolve_inference_device(device)
     raw_path = Path(raw_dir) if raw_dir else RAW_DATA_DIR
     raw_files = sorted(list(raw_path.glob("*.tif")))
     if limit > 0:
@@ -292,6 +308,7 @@ def run_advanced_inference(weights_path, raw_dir=None, conf_thresh=0.45,
     print("==================================================")
     print(" Project WhaleLink — Advanced SAHI Inference Engine")
     print(f"Model Weights: {weights_path}")
+    print(f"Inference Device: {inference_device}")
     print(f"Raw Scenes: {len(raw_files)} | Tile: {tile_size}px | Overlap: {int(overlap*100)}%")
     print(f"Morphometric Filter: {apply_morphology} | Conf: {conf_thresh} | IoU: {iou_thresh}")
     print("==================================================")
@@ -308,7 +325,8 @@ def run_advanced_inference(weights_path, raw_dir=None, conf_thresh=0.45,
             tile_size=tile_size,
             overlap=overlap,
             apply_morphology=apply_morphology,
-            save_crops=save_crops
+            save_crops=save_crops,
+            device=inference_device
         )
         all_detections.extend(dets)
 
@@ -366,5 +384,7 @@ if __name__ == "__main__":
         overlap=args.overlap,
         apply_morphology=args.apply_morphology,
         limit=args.limit,
-        save_crops=args.save_crops
+        save_crops=args.save_crops,
+        device=args.device
     )
+
