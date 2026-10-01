@@ -1,24 +1,24 @@
 # ==============================================================================
-# Project WhaleLink — .gitignore
+# Project WhaleLink — Production .gitignore
 # ==============================================================================
 
-# --- Node.js, Frontend & Build Artifacts ---
+# ------------------------------------------------------------------------------
+# 0. Node.js, Frontend & Build Artifacts
+# ------------------------------------------------------------------------------
 node_modules/
-.pnpm-store/
-.npm/
-.turbo/
 dist/
-build/
-out/
-.next/
-.vite/
+.turbo/
+.pnpm-store/
 *.tsbuildinfo
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
 
-# --- Python & Bytecode ---
+# SQLite databases
+*.db
+*.sqlite
+*.sqlite3
+
+# ------------------------------------------------------------------------------
+# 1. Python, Environments & Bytecode
+# ------------------------------------------------------------------------------
 __pycache__/
 *.py[cod]
 *$py.class
@@ -40,33 +40,45 @@ wheels/
 .installed.cfg
 *.egg
 
-# --- Virtual Environments ---
+# Virtual environments
+.venv/
 venv/
 env/
 ENV/
-.venv/
 env.bak/
 venv.bak/
 
-# --- Environment Variables & Secrets ---
+# ------------------------------------------------------------------------------
+# 2. Environment Variables, Secrets & API Credentials
+# ------------------------------------------------------------------------------
 .env
 .env.local
 .env.*.local
+*.env
 credentials/
 .credentials/
 *.key
 *.pem
 *service_account*.json
 !/.env.sample
+!/.env.example
 
-# --- Datasets & Imagery (All Raw, Processed, and Annotations) ---
-data/
-datasets/
+# ------------------------------------------------------------------------------
+# 3. Datasets, Satellite Imagery & Heavy Binary Data
+# ------------------------------------------------------------------------------
+# Raw and split dataset directories
 data/raw/
-data/yolo_dataset/
+data/yolo_dataset/train/
+data/yolo_dataset/valid/
+data/yolo_dataset/test/
 data/ais/
+datasets/
 
-# Dataset archives & compressed dumps
+# Preserve dataset configuration file
+!data/yolo_dataset/data.yaml
+!data/yolo_dataset/README.*.txt
+
+# Archives & Compressed dumps
 *.zip
 *.tar
 *.tar.gz
@@ -74,53 +86,67 @@ data/ais/
 *.rar
 *.7z
 
-# Raw and processed imagery files
+# Raw and multi-spectral satellite raster files (GeoTIFF)
 *.tif
 *.tiff
 *.TIF
 *.TIFF
 *.geotiff
-*.jpg
-*.jpeg
-*.png
-*.bmp
+*.vrt
+*.nc
+*.hdf
+*.hdf5
 
-# Geospatial datasets & vector layers
-*.geojson
-*.gpkg
-*.shp
-*.shx
-*.dbf
-*.prj
-*.cpg
-
-# --- Model Weights & Training Runs (YOLOv8 / PyTorch) ---
+# ------------------------------------------------------------------------------
+# 4. Model Weights & Training Runs (YOLOv8 / PyTorch / TensorRT)
+# ------------------------------------------------------------------------------
 runs/
+weights/
+wandb/
 *.pt
 *.pth
 *.onnx
 *.engine
 *.tflite
 *.pb
-weights/
-wandb/
+*.pkl
+*.pickle
 
-# --- Generated Outputs & Intermediate Predictions ---
+# ------------------------------------------------------------------------------
+# 5. Generated Outputs & Intermediate Predictions
+# ------------------------------------------------------------------------------
 outputs/
 
-# --- Jupyter Notebooks & Caches ---
+# Allow curated QGIS vectors and documentation assets
+!qgis/*.geojson
+!qgis/*.qgs
+!docs/**/*.png
+!docs/**/*.jpg
+!docs/**/*.svg
+!assets/
+
+# ------------------------------------------------------------------------------
+# 6. Jupyter Notebooks, Caches & Checkpoints
+# ------------------------------------------------------------------------------
 .ipynb_checkpoints/
 *-checkpoint.ipynb
 .virtual_documents/
 
-# --- Testing, Coverage & Linters ---
+# ------------------------------------------------------------------------------
+# 7. Testing, Coverage & Linters
+# ------------------------------------------------------------------------------
 .pytest_cache/
 .coverage
+.coverage.*
 htmlcov/
 coverage/
 .eslintcache
+.ruff_cache/
+.mypy_cache/
 
-# --- IDEs & Editors ---
+# ------------------------------------------------------------------------------
+# 8. IDEs, Editors & Tool Configuration
+# ------------------------------------------------------------------------------
 .vscode/
 .idea/
 *.swp
@@ -129,7 +155,9 @@ coverage/
 *.sublime-project
 *.sublime-workspace
 
-# --- OS-generated Files ---
+# ------------------------------------------------------------------------------
+# 9. Operating System Artifacts
+# ------------------------------------------------------------------------------
 .DS_Store
 .DS_Store?
 ._*
@@ -139,8 +167,11 @@ ehthumbs.db
 Thumbs.db
 [Dd]esktop.ini
 
-# --- Logs & Temp ---
+# ------------------------------------------------------------------------------
+# 10. Logs, Temporary Files & Scratch Space
+# ------------------------------------------------------------------------------
 *.log
 logs/
 tmp/
+temp/
 scratch/

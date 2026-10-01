@@ -1,4 +1,4 @@
-# 🛰️ REAL-TIME WHALE CONSERVATION MONITORING PLATFORM (WHALELINK LIVE)
+# REAL-TIME WHALE CONSERVATION MONITORING PLATFORM (WHALELINK LIVE)
 ## Near Real-Time SBBWD, AIS Fusion & Maritime Collision Early Warning Master Plan
 
 ---
@@ -16,7 +16,7 @@
 | **Research Team** | H M C M Bandara (`ITBIN-2211-0148`) · K K K Ekanayake (`ITBIN-2211-0184`) |
 | **Primary Supervisor** | Shirmila Siriweera (`shirmila@horizoncampus.edu.lk`) |
 | **Study Area** | Southern Sri Lanka & Dondra Head Corridor (`[79.80°E, 5.20°N] → [81.60°E, 6.20°N]`) |
-| **Current Status** | 🟡 **PHASE 4 ARCHITECTURAL SPECIFICATION & SYSTEM DESIGN** |
+| **Current Status** | [IN PROGRESS] **PHASE 4 ARCHITECTURAL SPECIFICATION & SYSTEM DESIGN** |
 
 ---
 
@@ -120,9 +120,9 @@ $$TCPA = -\frac{\vec{R} \cdot \vec{V}_v}{|\vec{V}_v|^2}$$
 $$CPA = |\vec{R} + \vec{V}_v \cdot TCPA|$$
 
 #### Hazard Tiers:
-- 🟢 **Level 1 (Normal):** $CPA > 3,000\text{ m}$ or $TCPA > 45\text{ min}$ $\rightarrow$ Standard monitoring.
-- 🟡 **Level 2 (Advisory):** $1,000\text{ m} \le CPA \le 3,000\text{ m}$ and $TCPA \le 30\text{ min}$ $\rightarrow$ Advisory Notice (Voluntary 10 kn speed limit).
-- 🔴 **Level 3 (Critical Alarm):** $CPA < 1,000\text{ m}$ and $TCPA \le 15\text{ min}$ $\rightarrow$ Immediate Collision Alarm & Automated Bridge Directive.
+- [DONE] **Level 1 (Normal):** $CPA > 3,000\text{ m}$ or $TCPA > 45\text{ min}$ $\rightarrow$ Standard monitoring.
+- [IN PROGRESS] **Level 2 (Advisory):** $1,000\text{ m} \le CPA \le 3,000\text{ m}$ and $TCPA \le 30\text{ min}$ $\rightarrow$ Advisory Notice (Voluntary 10 kn speed limit).
+- [CRITICAL] **Level 3 (Critical Alarm):** $CPA < 1,000\text{ m}$ and $TCPA \le 15\text{ min}$ $\rightarrow$ Immediate Collision Alarm & Automated Bridge Directive.
 
 ---
 

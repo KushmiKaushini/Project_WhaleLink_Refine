@@ -2,22 +2,277 @@
 @tailwind components;
 @tailwind utilities;
 
-* { box-sizing: border-box; }
+/* ── Design Tokens ──────────────────────────────────────────────────────── */
+:root {
+  --color-ocean-50: #f0f9ff;
+  --color-ocean-100: #e0f2fe;
+  --color-ocean-200: #bae6fd;
+  --color-ocean-400: #38bdf8;
+  --color-ocean-500: #0ea5e9;
+  --color-ocean-600: #0284c7;
+  --color-ocean-700: #0369a1;
+  --color-ocean-900: #0c4a6e;
 
-body {
-  margin: 0;
-  font-family: 'Inter', system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  background-color: #0a0f1e;
+  --color-primary: var(--color-ocean-600);
+  --color-danger: #e11d48;
+  --color-warning: #d97706;
+  --color-success: #059669;
+
+  --shadow-saas: 0 1px 3px 0 rgba(0,0,0,.06), 0 1px 2px -1px rgba(0,0,0,.04);
+  --shadow-saas-md: 0 4px 12px -2px rgba(0,0,0,.08), 0 2px 6px -2px rgba(0,0,0,.04);
+  --shadow-saas-lg: 0 10px 30px -5px rgba(0,0,0,.1), 0 4px 10px -3px rgba(0,0,0,.05);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  --transition-fast: 150ms cubic-bezier(0.4,0,0.2,1);
+  --transition-base: 200ms cubic-bezier(0.4,0,0.2,1);
+  --transition-slow: 350ms cubic-bezier(0.4,0,0.2,1);
+
+  --glass-bg: rgba(255,255,255,0.85);
+  --glass-border: rgba(255,255,255,0.3);
+  --glass-shadow: 0 8px 32px rgba(0,0,0,0.08);
 }
 
-/* ── Leaflet z-index resets so map stays below modals ────────────────── */
-.leaflet-pane               { z-index: 1 !important; }
-.leaflet-control-container .leaflet-top,
-.leaflet-control-container .leaflet-bottom { z-index: 2 !important; }
+/* ── Base ───────────────────────────────────────────────────────────────── */
+@layer base {
+  * {
+    box-sizing: border-box;
+    border-color: #e2e8f0;
+  }
 
-/* ── Custom scrollbar ─────────────────────────────────────────────────── */
-::-webkit-scrollbar        { width: 6px; }
-::-webkit-scrollbar-track  { background: #111827; }
-::-webkit-scrollbar-thumb  { background: #2d3748; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #374151; }
+  body {
+    margin: 0;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #f1f5f9;
+    color: #0f172a;
+  }
+
+  /* Smooth scrolling */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Better focus rings */
+  *:focus-visible {
+    outline: 2px solid var(--color-ocean-500);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* Input / Select / Textarea focus improvements */
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--color-ocean-400) !important;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
+    transition: box-shadow var(--transition-fast), border-color var(--transition-fast);
+  }
+}
+
+/* ── Keyframe Animations ────────────────────────────────────────────────── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+  50%       { box-shadow: 0 0 0 6px rgba(14, 165, 233, 0.2); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes waveFloat {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-4px); }
+}
+
+@keyframes metricPulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.6; }
+}
+
+@keyframes alertCriticalGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0), var(--shadow-saas); }
+  50%       { box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.15), var(--shadow-saas); }
+}
+
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(8px) scale(0.995); }
+  to   { opacity: 1; transform: translateY(0)  scale(1); }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes ripple {
+  0%   { transform: scale(0.8); opacity: 1; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+/* ── Utility Classes ────────────────────────────────────────────────────── */
+.animate-fade-in-up {
+  animation: fadeInUp 0.4s ease both;
+}
+
+.animate-slide-in-right {
+  animation: slideInRight 0.35s ease both;
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.8s infinite;
+}
+
+.animate-wave-float {
+  animation: waveFloat 3s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+.metric-pulse {
+  animation: metricPulse 2s ease-in-out infinite;
+}
+
+.alert-critical-glow {
+  animation: alertCriticalGlow 2.5s ease-in-out infinite;
+}
+
+.page-enter {
+  animation: pageEnter 0.35s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* ── Glass Card ─────────────────────────────────────────────────────────── */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px) saturate(1.8);
+  -webkit-backdrop-filter: blur(12px) saturate(1.8);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+/* ── Gradient Utilities ─────────────────────────────────────────────────── */
+.gradient-ocean {
+  background: linear-gradient(135deg, var(--color-ocean-600), var(--color-ocean-800, #075985));
+}
+
+.gradient-ocean-soft {
+  background: linear-gradient(135deg, var(--color-ocean-50), var(--color-ocean-100));
+}
+
+.gradient-marine {
+  background: linear-gradient(135deg, #059669, #065f46);
+}
+
+.gradient-hero-dark {
+  background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 50%, #0f172a 100%);
+}
+
+/* ── Stat Card Hover ────────────────────────────────────────────────────── */
+.stat-card-hover {
+  transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base);
+}
+.stat-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-saas-lg);
+  border-color: #cbd5e1;
+}
+
+/* ── Skeleton Loader ────────────────────────────────────────────────────── */
+.skeleton {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.8s infinite;
+  border-radius: 8px;
+}
+
+/* ── Ripple Effect ──────────────────────────────────────────────────────── */
+.ripple-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  animation: ripple 1.5s ease-out infinite;
+  background: currentColor;
+}
+
+/* ── Scrollbar ──────────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+  transition: background var(--transition-fast);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-ocean-400);
+}
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 #f1f5f9;
+}
+
+/* ── Leaflet Controls & Layout ──────────────────────────────────────────── */
+.leaflet-pane {
+  z-index: 10 !important;
+}
+.leaflet-top,
+.leaflet-bottom {
+  z-index: 20 !important;
+}
+.leaflet-container {
+  font-family: inherit;
+  background-color: #f1f5f9;
+}
+.leaflet-popup-content-wrapper {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  box-shadow: 0 10px 25px -5px rgba(0,0,0,0.12), 0 8px 10px -6px rgba(0,0,0,0.06) !important;
+  border-radius: 14px !important;
+  border: 1px solid #e2e8f0 !important;
+  padding: 4px !important;
+}
+.leaflet-popup-tip {
+  background: #ffffff !important;
+}
+.leaflet-control-zoom a {
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+}
+
+/* ── Range Input Accent ─────────────────────────────────────────────────── */
+input[type='range'] {
+  accent-color: var(--color-ocean-600);
+  cursor: pointer;
+  height: 4px;
+}
+
+/* ── Selection Color ────────────────────────────────────────────────────── */
+::selection {
+  background: rgba(14, 165, 233, 0.2);
+  color: #0c4a6e;
+}

@@ -124,7 +124,7 @@ def download_scene_geotiff(ee, image, meta, output_dir=None, scale=10, bbox=None
         with open(out_path, "wb") as f:
             f.write(content)
             
-    print(f"✅ Download complete: {out_path} ({len(content) / (1024*1024):.2f} MB)")
+    print(f"[SUCCESS] Download complete: {out_path} ({len(content) / (1024*1024):.2f} MB)")
     return out_path
 
 
@@ -137,17 +137,17 @@ def fetch_latest_sentinel2_scene(max_cloud=15, bbox=None, output_dir=None):
     """
     ee, ok, msg = connect_gee()
     if not ok:
-        print(f"❌ GEE Connection Failed: {msg}")
+        print(f"[FAILED] GEE Connection Failed: {msg}")
         return None, None
         
     print(f"[*] Searching for latest Sentinel-2 L2A scene (Cloud limit: <{max_cloud}%)...")
     img, meta = fetch_latest_sentinel2_metadata(ee, max_cloud=max_cloud, bbox=bbox)
     
     if not img or not meta:
-        print(f"⚠️ No cloud-free Sentinel-2 scenes found matching criteria.")
+        print(f"WARNING: No cloud-free Sentinel-2 scenes found matching criteria.")
         return None, None
         
-    print(f"[✔] Latest Scene Found: {meta['id']}")
+    print(f"[[OK]] Latest Scene Found: {meta['id']}")
     print(f"    Acquisition: {meta['datetime']}")
     print(f"    Cloud Cover: {meta['cloud_pct']}%")
     print(f"    Platform:    {meta['spacecraft']}")
@@ -169,7 +169,7 @@ def parse_args():
 def main():
     args = parse_args()
     print("=" * 65)
-    print("🛰️ Project WhaleLink — GEE Near Real-Time Ingestion (Option A)")
+    print(" Project WhaleLink — GEE Near Real-Time Ingestion (Option A)")
     print("=" * 65)
     
     if args.check_only:
@@ -179,9 +179,9 @@ def main():
             return
         img, meta = fetch_latest_sentinel2_metadata(ee, max_cloud=args.max_cloud)
         if meta:
-            print(f"✅ Latest Available Scene:\n{json.dumps(meta, indent=2)}")
+            print(f"[SUCCESS] Latest Available Scene:\n{json.dumps(meta, indent=2)}")
         else:
-            print("❌ No matching scenes found.")
+            print("[FAILED] No matching scenes found.")
         return
         
     saved_path, meta = fetch_latest_sentinel2_scene(
@@ -189,7 +189,7 @@ def main():
         output_dir=args.output_dir
     )
     if saved_path:
-        print(f"\n🎉 Scene ready for SAHI inference: {saved_path}")
+        print(f"\n Scene ready for SAHI inference: {saved_path}")
 
 
 if __name__ == "__main__":

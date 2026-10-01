@@ -290,7 +290,7 @@ def run_advanced_inference(weights_path, raw_dir=None, conf_thresh=0.45,
         raw_files = raw_files[:limit]
 
     print("==================================================")
-    print("🐋 Project WhaleLink — Advanced SAHI Inference Engine")
+    print(" Project WhaleLink — Advanced SAHI Inference Engine")
     print(f"Model Weights: {weights_path}")
     print(f"Raw Scenes: {len(raw_files)} | Tile: {tile_size}px | Overlap: {int(overlap*100)}%")
     print(f"Morphometric Filter: {apply_morphology} | Conf: {conf_thresh} | IoU: {iou_thresh}")
@@ -350,8 +350,8 @@ def run_advanced_inference(weights_path, raw_dir=None, conf_thresh=0.45,
     with open(geojson_out, "w") as f:
         json.dump(geojson_data, f, indent=2)
 
-    print(f"\n[✔] Advanced GeoJSON exported to: {geojson_out} ({len(features)} verified points)")
-    print(f"[✔] Detections CSV exported to: {csv_out}")
+    print(f"\n[[OK]] Advanced GeoJSON exported to: {geojson_out} ({len(features)} verified points)")
+    print(f"[[OK]] Detections CSV exported to: {csv_out}")
     return all_detections
 
 

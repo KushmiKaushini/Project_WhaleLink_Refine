@@ -1,28 +1,28 @@
-import { type HTMLAttributes } from 'react'
+import * as React from 'react'
 import { cn } from '@/lib/utils'
 
-type BadgeVariant = 'default' | 'success' | 'warning' | 'danger' | 'info' | 'outline'
-
-const variants: Record<BadgeVariant, string> = {
-  default: 'bg-ocean-700 text-slate-300 border-ocean-500',
-  success: 'bg-green-900/40  text-green-400  border-green-700/50',
-  warning: 'bg-amber-900/40  text-amber-400  border-amber-700/50',
-  danger:  'bg-red-900/40    text-red-400    border-red-700/50',
-  info:    'bg-cyan-900/40   text-cyan-400   border-cyan-700/50',
-  outline: 'bg-transparent   text-slate-400  border-ocean-500',
-}
-
-interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
-  variant?: BadgeVariant
+export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
+  variant?: 'default' | 'info' | 'success' | 'warning' | 'danger' | 'destructive' | 'outline' | 'neutral'
 }
 
 export function Badge({ className, variant = 'default', ...props }: BadgeProps) {
+  const variants = {
+    default: 'bg-ocean-50 text-ocean-700 border-ocean-200/80',
+    info: 'bg-blue-50 text-blue-700 border-blue-200/80',
+    success: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+    warning: 'bg-amber-50 text-amber-700 border-amber-200/80',
+    danger: 'bg-rose-50 text-rose-700 border-rose-200/80',
+    destructive: 'bg-rose-600 text-white border-rose-600',
+    neutral: 'bg-slate-100 text-slate-700 border-slate-200/80',
+    outline: 'bg-transparent text-slate-700 border-slate-300',
+  }
+
   return (
-    <span
+    <div
       className={cn(
-        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium',
+        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors',
         variants[variant],
-        className,
+        className
       )}
       {...props}
     />
