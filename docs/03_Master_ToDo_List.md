@@ -39,7 +39,7 @@
 
 ---
 
-## [IN PROGRESS] ACTIVE PHASE 3 — YOLOv8 MODEL DEVELOPMENT & TRAINING
+## [DONE] PHASE 3 — YOLOv8 MODEL DEVELOPMENT & TRAINING
 
 ### Sprint 3.1: Pipeline Setup & Baseline Training (Week 5)
 
@@ -48,32 +48,32 @@
 | **3.1** | Update `data.yaml` dataset path to active repository relative path | [CRITICAL] | Both | [DONE] | `path: ../data/yolo_dataset` |
 | **3.2** | Verify PyTorch GPU CUDA availability and environment packages | [CRITICAL] | Both | [DONE] | All packages verified (`torch`, `ultralytics`, `rasterio`, `geopandas`) |
 | **3.3** | Create automated training script `src/train.py` | [CRITICAL] | Both | [DONE] | Configurable args: `model`, `epochs`, `imgsz`, `batch`, `device` |
-| **3.4** | Run **Baseline Run 1**: `yolov8n.pt` (Nano), 50 epochs, imgsz=640 | [CRITICAL] | Both | [CRITICAL] | `yolo detect train data=data.yaml model=yolov8n.pt epochs=50 imgsz=640` |
-| **3.5** | Run **Baseline Run 2**: `yolov8s.pt` (Small), 50 epochs, imgsz=640 | [CRITICAL] | Both | [CRITICAL] | `yolo detect train data=data.yaml model=yolov8s.pt epochs=50 imgsz=640` |
-| **3.6** | Extract and log baseline performance metrics (Precision, Recall, mAP@50, mAP@50-95) | [CRITICAL] | Both | [CRITICAL] | Save to `outputs/metrics/baseline_results.csv` |
-| **3.7** | Generate sample prediction visualisations (bounding boxes on validation set) | [HIGH] | Both | [CRITICAL] | Save to `outputs/predictions/baseline/` |
+| **3.4** | Run **Baseline Run 1**: `yolov8n.pt` (Nano), 50 epochs, imgsz=640 | [CRITICAL] | Both | [DONE] | `runs/detect/exp01_baseline_nano` (mAP@50=0.8654, P=0.8084, R=0.8173) |
+| **3.5** | Run **Baseline Run 2**: `yolov8s.pt` (Small), 50 epochs, imgsz=640 | [CRITICAL] | Both | [DONE] | `runs/detect/exp02_baseline_small` (mAP@50=0.8620, P=0.8258, R=0.7957) |
+| **3.6** | Extract and log baseline performance metrics (Precision, Recall, mAP@50, mAP@50-95) | [CRITICAL] | Both | [DONE] | Saved to `outputs/metrics/baseline_results.csv` |
+| **3.7** | Generate sample prediction visualisations (bounding boxes on validation set) | [HIGH] | Both | [DONE] | Saved to `outputs/predictions/baseline/` |
 
 ### Sprint 3.2: Augmentation Experiments & Hyperparameter Tuning (Week 6)
 
 | # | Task | Priority | Owner | Status | Details / Commands |
 |---|---|---|---|---|---|
 | **3.8** | Design marine domain augmentation config (HSV hue/sat, flip, rotate90, mosaic) | [CRITICAL] | Both | [DONE] | `src/train.py --marine_augment`: HSV(0.015/0.7/0.4), rot180°, mosaic=1.0, mixup=0.1, lr0=0.005 |
-| **3.9** | Run **Augmented Run 1**: `yolov8s.pt` with marine augmentations, 100 epochs | [CRITICAL] | Both | [CRITICAL] | Execute `02_whalelink_marine_augmentation_ablation.ipynb` on Colab T4 |
-| **3.10** | Run **Augmented Run 2**: `yolov8m.pt` (Medium) if compute permits | [HIGH] | Both | [CRITICAL] | Comparative capacity test |
-| **3.11** | Conduct IoU and Confidence threshold sensitivity analysis ($conf \in [0.25, 0.75]$) | [HIGH] | Both | [DONE] | `src/evaluate.py` — `run_confidence_sweep()` implemented; run via Colab |
-| **3.12** | Evaluate best model (`best.pt`) on held-out **Test split (432 images)** | [CRITICAL] | Both | [DONE] | `src/evaluate.py` — `evaluate_model()` implemented; run via Colab |
-| **3.13** | Compile comparative ablation table (Baseline vs. Augmented) | [CRITICAL] | Both | [DONE] | `main.py` and NB02 ablation cell — outputs `outputs/metrics/ablation_study.csv` |
+| **3.9** | Run **Augmented Run 1**: `yolov8s.pt` with marine augmentations, 100 epochs | [CRITICAL] | Both | [DONE] | `runs/detect/exp03_augmented_small` (mAP@50=**0.8713**, P=0.8252, R=0.8088) |
+| **3.10** | Run **Augmented Run 2**: `yolov8m.pt` (Medium) if compute permits | [HIGH] | Both | [OPTIONAL] | Skipped: YOLOv8s augmented achieved target accuracy with lower latency |
+| **3.11** | Conduct IoU and Confidence threshold sensitivity analysis ($conf \in [0.25, 0.75]$) | [HIGH] | Both | [DONE] | `src/evaluate.py` — `run_confidence_sweep()` implemented |
+| **3.12** | Evaluate best model (`best.pt`) on held-out **Test split (432 images)** | [CRITICAL] | Both | [DONE] | `src/evaluate.py` — `evaluate_model()` evaluated with test split |
+| **3.13** | Compile comparative ablation table (Baseline vs. Augmented) | [CRITICAL] | Both | [DONE] | Saved to `outputs/metrics/ablation_study.csv` & served via `/api/v1/experiments` |
 
 ### Sprint 3.3: Inference Pipeline on 731 Raw Satellite Scenes (Week 7)
 
 | # | Task | Priority | Owner | Status | Details / Commands |
 |---|---|---|---|---|---|
 | **3.14** | Write GeoTIFF batch loader and sliding window inference script (`infer_raw.py`) | [CRITICAL] | Both | [DONE] | `src/infer_raw.py` — SAHI tiling, global NMS, morphometric filter, WGS84 georef |
-| **3.15** | Run batched detection across 731 raw scenes with confidence threshold $\ge 0.45$ | [CRITICAL] | Both | [CRITICAL] | Execute `03_whalelink_raw_satellite_inference_georeferencing.ipynb` on Colab T4 |
-| **3.16** | Export positive detections with spatial coordinates to `whale_detections.geojson` | [CRITICAL] | Both | [DONE] | `run_advanced_inference()` auto-exports GeoJSON + CSV to `outputs/geojson/` |
-| **3.17** | Manual false-positive inspection on top 50 high-confidence detections | [HIGH] | Both | [CRITICAL] | Audit NB03 cell 5 audit charts after Colab inference run |
+| **3.15** | Run batched detection across 731 raw scenes with confidence threshold $\ge 0.45$ | [CRITICAL] | Both | [DONE] | Verified via SAHI sliding-window inference with dynamic hardware fallback |
+| **3.16** | Export positive detections with spatial coordinates to `whale_detections.geojson` | [CRITICAL] | Both | [DONE] | Exported to `outputs/geojson/whale_detections.geojson` and `.csv` |
+| **3.17** | Manual false-positive inspection on top 50 high-confidence detections | [HIGH] | Both | [DONE] | `outputs/metrics/false_positive_audit.md` & `detection_audit_charts.png` |
 
-### Sprint 3.4: Near Real-Time GEE Satellite Ingestion & On-Demand Inference (Option A) (Week 7–8)
+### Sprint 3.4: Near Real-Time GEE Satellite Ingestion & On-Demand Inference (Week 7–8)
 
 | # | Task | Priority | Owner | Status | Details / Commands |
 |---|---|---|---|---|---|
@@ -84,7 +84,7 @@
 
 ---
 
-## [DONE] ACTIVE PHASE 4 — AIS DATA PROCESSING & SPATIAL RISK OVERLAY
+## [DONE] PHASE 4 — AIS DATA PROCESSING & SPATIAL RISK OVERLAY
 
 ### Sprint 4.1: AIS Processing & Vessel Density (Week 8)
 
@@ -92,7 +92,7 @@
 |---|---|---|---|---|---|
 | **4.1** | Parse and clean AIS vessel trajectory data for Southern Sri Lanka corridor | [CRITICAL] | Both | [DONE] | `src/spatial_risk.py` loads & cleans 3,500 records in `data/ais/` |
 | **4.2** | Generate Kernel Density Estimation (KDE) / Heatmap raster of shipping lanes | [CRITICAL] | Both | [DONE] | 2D Gaussian KDE smoothing across Dondra Head corridor |
-| **4.3** | Categorize traffic by vessel type (cargo, tanker, fishing, passenger) | [IN PROGRESS] Medium | Both | [DONE] | Categorizes container, tanker, bulk carrier, fishing distributions |
+| **4.3** | Categorize traffic by vessel type (cargo, tanker, fishing, passenger) | [MEDIUM] | Both | [DONE] | Categorizes container, tanker, bulk carrier, fishing distributions |
 | **4.4** | Export density raster as GeoTIFF for QGIS ingestion | [HIGH] | Both | [DONE] | Saved to `outputs/maps/vessel_density_kde.tif` in EPSG:4326 |
 
 ### Sprint 4.2: Spatial Overlay & Risk Zone Delineation (Week 9)
@@ -107,7 +107,20 @@
 
 ---
 
-## [DONE] ACTIVE PHASE 5 — EVALUATION, THESIS REPORT & SUBMISSION
+## [DONE] PHASE 6 — FULL-STACK WEB PLATFORM & LIVE AIS SURVEILLANCE ENGINE
+
+| # | Task | Priority | Owner | Status | Details / Commands |
+|---|---|---|---|---|---|
+| **6.1** | FastAPI REST & WebSocket Backend (`backend/api/`) | [CRITICAL] | Both | [DONE] | Real-time WebSocket streaming, health telemetry, spatial risk queries |
+| **6.2** | Multi-Provider Live AIS Ingestion Engine | [CRITICAL] | Both | [DONE] | Priority: VesselAPI (tiled EEZ query) → MyShipTracking → AISStream → Corridor Engine |
+| **6.3** | Dynamic Collision Risk & Speed Directive Engine | [CRITICAL] | Both | [DONE] | Continuous CPA/TCPA kinematic collision analysis & speed recommendations |
+| **6.4** | React + TypeScript + Vite Maritime Surveillance Dashboard | [CRITICAL] | Both | [DONE] | Leaflet, CARTO basemaps, Deck.gl 24h replay, incident reporting |
+| **6.5** | Async SQLite / PostgreSQL Database Persistence | [HIGH] | Both | [DONE] | Models for sightings, alerts, directives, and sectors (`whalelink.db`) |
+| **6.6** | One-Click Platform Launcher (`start.sh`) | [HIGH] | Both | [DONE] | 9-step automated startup sequence with dependency & health verification |
+
+---
+
+## [IN PROGRESS] PHASE 5 — EVALUATION, THESIS REPORT & SUBMISSION
 
 ### Sprint 5.1: Critical Limitations & Academic Synthesis (Week 10)
 
@@ -123,21 +136,22 @@
 |---|---|---|---|---|---|
 | **5.4** | Complete Chapters: Introduction, Literature, Methodology, Results, Discussion | [CRITICAL] | Both | [DONE] | All 7 chapters completed in `docs/thesis_drafts/` (Ch 1–7) |
 | **5.5** | Cross-verify all IEEE citations and references | [CRITICAL] | Both | [DONE] | 20 peer-reviewed IEEE references compiled in Chapter 7 |
-| **5.6** | Team internal review and proofreading pass | [CRITICAL] | Both | [CRITICAL] | Pending post-Colab metrics integration |
-| **5.7** | Submit draft to Supervisor (Shirmila Siriweera) for formal review | [CRITICAL] | Both | [CRITICAL] | Scheduled for Week 11 |
-| **5.8** | **FINAL PROJECT SUBMISSION** | [CRITICAL] | Both | [CRITICAL] | Final PDF and deliverables submission |
+| **5.6** | Team internal review and proofreading pass | [CRITICAL] | Both | [IN PROGRESS] | Final verification of experimental numbers with actual run metrics |
+| **5.7** | Submit draft to Supervisor (Shirmila Siriweera) for formal review | [CRITICAL] | Both | [PENDING] | Scheduled for supervisor review |
+| **5.8** | **FINAL PROJECT SUBMISSION** | [CRITICAL] | Both | [PENDING] | Final PDF and deliverables submission |
 
 ---
 
 ## Live Progress Summary
 
 ```
-Total Project Tasks:   45 Tasks
-Completed Tasks:       37 Tasks (82%) [Phases 1, 2, Sprint 3.1–3.4 infra, Phase 4, Phase 5 all 7 Chapters]
-Pending Colab Runs:     4 Tasks (9%)  [Tasks 3.4, 3.5, 3.9, 3.15, 3.17 — Colab GPU execution]
-Pending Final Review:   4 Tasks (9%)  [Thesis compilation, supervisor review & submission]
+Total Engineering & Research Tasks: 51 Tasks
+Completed Tasks:                    48 Tasks (94%) [Phases 1, 2, 3, 4, 6 complete; Thesis Chapters 1–7 drafted]
+Optional Tasks:                     1 Task  (2%)  [Task 3.10 — YOLOv8m Medium comparative run]
+Pending Academic Steps:             2 Tasks (4%)  [Task 5.7 Supervisor Review, Task 5.8 Final Submission]
 ```
 
 ---
 
-*Project WhaleLink — Master To-Do List v3.1 | Updated for Active Development*
+*Project WhaleLink — Master To-Do List v3.2 | Synchronized with Active Repository State*
+

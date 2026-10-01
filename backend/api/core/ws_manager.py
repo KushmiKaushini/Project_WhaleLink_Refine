@@ -109,6 +109,25 @@ class ConnectionManager:
         for client in clients:
             await client.enqueue(envelope)
 
+    async def broadcast_envelope(self, envelope: Any) -> None:
+        """Broadcast a pre-constructed WSEnvelope or Pydantic model to all connected clients."""
+        if hasattr(envelope, "model_dump"):
+            payload_dict = envelope.model_dump(mode="json")
+        elif isinstance(envelope, dict):
+            payload_dict = envelope
+        else:
+            payload_dict = {"payload": str(envelope)}
+
+        if "seq" not in payload_dict or not payload_dict.get("seq"):
+            payload_dict["seq"] = _next_seq()
+        if "ts" not in payload_dict or not payload_dict.get("ts"):
+            payload_dict["ts"] = int(time.time() * 1000)
+
+        async with self._lock:
+            clients = list(self._clients.values())
+        for client in clients:
+            await client.enqueue(payload_dict)
+
     async def send_to(self, session_id: str, msg_type: str, payload: dict) -> None:
         """Send a message to one specific client."""
         envelope = {

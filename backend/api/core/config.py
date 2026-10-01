@@ -45,7 +45,7 @@ class Settings(BaseSettings):
     DEFAULT_END_DATE:   str = "2030-01-01"
 
     # ── CARTO API ─────────────────────────────────────────────────────────────
-    CARTO_API_KEY: str = "cb1_45tn_1_19e705328c6aa8bb05a18d89"
+    CARTO_API_KEY: str = ""
 
     # ── Paths ─────────────────────────────────────────────────────────────────
     PROJECT_ROOT_PATH: str   = str(PROJECT_ROOT)
@@ -67,13 +67,19 @@ class Settings(BaseSettings):
     MYSHIPTRACKING_API_KEY: str           = ""
     MYSHIPTRACKING_BASE_URL: str          = "https://api.myshiptracking.com/api/v2"
     MYSHIPTRACKING_POLL_INTERVAL_SEC: float = 15.0
-    VESSELAPI_KEY: str                    = "71fb0ea403d0ee0500fa14d3639783bc047a38f32cffce60117da0ab0f448f66"
+    VESSELAPI_KEY: str                    = ""
     VESSELAPI_BASE_URL: str               = "https://api.vesselapi.com/v1"
     VESSELAPI_POLL_INTERVAL_SEC: float    = 15.0
     AIS_INGEST_INTERVAL_SEC: float        = 2.0
     WHALE_POLL_INTERVAL_SEC: float        = 30.0
     COLLISION_CHECK_INTERVAL_SEC: float   = 3.0
     HEARTBEAT_INTERVAL_SEC:  float        = 5.0
+
+    # ── Simulation Broadcast Intervals ───────────────────────────────────────
+    SIM_AIS_INTERVAL_SEC: float           = 2.0
+    SIM_WHALE_INTERVAL_SEC: float         = 30.0
+    SIM_ALERT_INTERVAL_SEC: float         = 10.0
+    SIM_HEARTBEAT_SEC: float              = 5.0
 
     @property
     def study_bbox(self) -> list[float]:

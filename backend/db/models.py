@@ -43,8 +43,8 @@ class VesselPositionModel(Base):
     draught_m                   = Column(Float, nullable=True)
     is_in_whale_zone            = Column(Boolean, default=False)
     distance_to_nearest_whale_m = Column(Float, nullable=True)
-    timestamp_utc               = Column(DateTime(timezone=True), default=datetime.datetime.now(datetime.timezone.utc), index=True)
-    created_at                  = Column(DateTime(timezone=True), default=datetime.datetime.now(datetime.timezone.utc))
+    timestamp_utc               = Column(DateTime(timezone=True), default=lambda: datetime.datetime.now(datetime.timezone.utc), index=True)
+    created_at                  = Column(DateTime(timezone=True), default=lambda: datetime.datetime.now(datetime.timezone.utc))
 
     __table_args__ = (
         Index("idx_vessel_pos_spatial", "lon", "lat"),
@@ -65,8 +65,8 @@ class WhaleSightingModel(Base):
     collision_risk_tier = Column(String(20), nullable=False, default="MODERATE") # CRITICAL, HIGH, MODERATE, LOW
     morphology_status   = Column(String(30), default="VERIFIED")
     acquisition_date    = Column(String(20), nullable=False)
-    timestamp_utc       = Column(DateTime(timezone=True), default=datetime.datetime.now(datetime.timezone.utc), index=True)
-    created_at          = Column(DateTime(timezone=True), default=datetime.datetime.now(datetime.timezone.utc))
+    timestamp_utc       = Column(DateTime(timezone=True), default=lambda: datetime.datetime.now(datetime.timezone.utc), index=True)
+    created_at          = Column(DateTime(timezone=True), default=lambda: datetime.datetime.now(datetime.timezone.utc))
 
     __table_args__ = (
         Index("idx_whale_spatial", "lon", "lat"),
@@ -86,7 +86,7 @@ class RiskSectorModel(Base):
     tier              = Column(String(20), nullable=False, index=True)
     vessel_density    = Column(Float, default=0.0)
     whale_probability = Column(Float, default=0.0)
-    created_at        = Column(DateTime(timezone=True), default=datetime.datetime.now(datetime.timezone.utc))
+    created_at        = Column(DateTime(timezone=True), default=lambda: datetime.datetime.now(datetime.timezone.utc))
 
 
 class CollisionAlertLogModel(Base):
@@ -104,8 +104,8 @@ class CollisionAlertLogModel(Base):
     status             = Column(String(30), default="ACTIVE") # ACTIVE, ACKNOWLEDGED, RESOLVED, DISMISSED
     acknowledged_by    = Column(String(50), nullable=True)
     acknowledged_at    = Column(DateTime(timezone=True), nullable=True)
-    timestamp_utc      = Column(DateTime(timezone=True), default=datetime.datetime.now(datetime.timezone.utc), index=True)
-    created_at         = Column(DateTime(timezone=True), default=datetime.datetime.now(datetime.timezone.utc))
+    timestamp_utc      = Column(DateTime(timezone=True), default=lambda: datetime.datetime.now(datetime.timezone.utc), index=True)
+    created_at         = Column(DateTime(timezone=True), default=lambda: datetime.datetime.now(datetime.timezone.utc))
 
 
 class SpeedDirectiveModel(Base):
@@ -119,5 +119,5 @@ class SpeedDirectiveModel(Base):
     current_speed_knots = Column(Float, nullable=False)
     status              = Column(String(30), default="ISSUED", index=True) # ISSUED, COMPLIED, VIOLATED, CANCELLED
     issued_via          = Column(String(50), default="AIS_SAFETY_BROADCAST")
-    issued_at_utc       = Column(DateTime(timezone=True), default=datetime.datetime.now(datetime.timezone.utc))
+    issued_at_utc       = Column(DateTime(timezone=True), default=lambda: datetime.datetime.now(datetime.timezone.utc))
     complied_at_utc     = Column(DateTime(timezone=True), nullable=True)

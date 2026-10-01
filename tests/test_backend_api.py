@@ -157,6 +157,90 @@ class TestBackendAPI(unittest.TestCase):
         self.assertTrue(data["active_model"]["exists"])
         self.assertTrue(data["active_model"]["can_load"])
 
+    def test_collision_engine_encounter_evaluation(self):
+        """Test collision engine CPA/TCPA and LiveCollisionAlert creation."""
+        from backend.api.services.collision_engine import evaluate_vessel_collision_risk
+        from backend.api.models.schemas import AisVesselState, LiveWhaleDetection, Severity, VesselTypeCode
+        
+        vessel = AisVesselState(
+            mmsi="400201847",
+            vessel_name="EVER LOYALTY",
+            vessel_type=VesselTypeCode.CONTAINER,
+            call_sign="H9ME7",
+            flag="PA",
+            length_m=334.0,
+            beam_m=45.0,
+            lat=5.8200,
+            lon=80.4800,
+            sog_knots=16.5,
+            cog_deg=90.0,
+            heading_deg=90.0,
+            nav_status="Under way using engine",
+            destination="CNSGH",
+            draught_m=12.5,
+            timestamp_utc="2026-10-01T00:00:00Z",
+            is_in_whale_zone=True,
+        )
+        whale = LiveWhaleDetection(
+            detection_id="DET_TEST_01",
+            scene_id="S2C_MSIL2A_TEST",
+            lat=5.8240,
+            lon=80.4890,
+            confidence=0.94,
+            aspect_ratio=3.85,
+            estimated_length_m=24.5,
+            collision_risk_tier=Severity.CRITICAL,
+            morphology_status="CONFIRMED_BLUE_WHALE",
+            acquisition_date="2026-10-01",
+            timestamp_utc="2026-10-01T00:00:00Z",
+        )
+        alert, min_dist = evaluate_vessel_collision_risk(vessel, [whale])
+        self.assertIsNotNone(alert)
+        self.assertEqual(alert.vessel_mmsi, "400201847")
+        self.assertEqual(alert.severity, Severity.CRITICAL)
+        self.assertGreater(alert.cpa_m, 0.0)
+        self.assertIsNotNone(min_dist)
+
+    def test_ws_manager_broadcast_envelope(self):
+        """Test ConnectionManager.broadcast_envelope handles WSEnvelope without error."""
+        import asyncio
+        from backend.api.core.ws_manager import ConnectionManager
+        from backend.api.models.schemas import WSEnvelope, WSMessageType
+        
+        cm = ConnectionManager()
+        env = WSEnvelope(
+            type=WSMessageType.HEARTBEAT,
+            payload={"status": "ok"},
+        )
+        # Should execute cleanly even with 0 connected clients
+        asyncio.run(cm.broadcast_envelope(env))
+        self.assertEqual(cm.connected_count, 0)
+
+    def test_orm_model_defaults(self):
+        """Verify ORM models instantiate and persist with dynamic datetime timestamps."""
+        import asyncio
+        from backend.db.session import AsyncSessionLocal
+        from backend.db.models import VesselPositionModel
+
+        async def _test_db():
+            async with AsyncSessionLocal() as session:
+                vp = VesselPositionModel(
+                    mmsi="400100999",
+                    vessel_name="TEST_DYNAMIC_TIMESTAMP",
+                    vessel_type="Container Ship",
+                    lat=5.85,
+                    lon=80.50,
+                    sog_knots=15.0,
+                    cog_deg=90.0,
+                )
+                session.add(vp)
+                await session.flush()
+                self.assertIsNotNone(vp.timestamp_utc)
+                self.assertIsNotNone(vp.created_at)
+                await session.rollback()
+
+        asyncio.run(_test_db())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -214,27 +214,17 @@ if [ -f "$GEE_KEY_ABS" ]; then
     # Quick non-blocking auth smoke test
     info "Verifying GEE authentication ..."
     GEE_OK=$(python - <<'PYEOF' 2>/dev/null
-import os, sys, json
+import sys
 from pathlib import Path
-
-root = Path(sys.argv[0]).resolve().parent if len(sys.argv) > 0 else Path(".")
+sys.path.insert(0, str(Path("src").resolve()))
+sys.path.insert(0, str(Path(".").resolve()))
 try:
-    import ee
-    key = os.environ.get("EE_SERVICE_ACCOUNT_KEY","").strip()
-    if not key:
-        # fall back to reading .env
-        env_path = Path(os.getcwd()) / ".env"
-        for line in env_path.read_text().splitlines():
-            if line.startswith("EE_SERVICE_ACCOUNT_KEY="):
-                key = line.split("=",1)[1].strip().strip("'\"")
-    if not key.startswith("/"):
-        key = str(Path(os.getcwd()) / key)
-    project = os.environ.get("EARTHENGINE_PROJECT","whalelink")
-    creds = ee.ServiceAccountCredentials(
-        json.load(open(key))["client_email"], key
-    )
-    ee.Initialize(credentials=creds, project=project)
-    print("OK")
+    from src.gee_connector import connect_gee
+    _, ok, msg = connect_gee()
+    if ok:
+        print("OK")
+    else:
+        print(f"FAIL:{msg}")
 except Exception as e:
     print(f"FAIL:{e}")
 PYEOF
