@@ -1,0 +1,103 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# WhaleLink Compose Stack
+#
+# Services:
+#   dashboard  — React + Vite SPA served by Nginx (port 3000 → 80)
+#   backend    — Python FastAPI server for live AIS / whale alert endpoints
+#                (port 8000 → 8000)
+#   postgres   — PostgreSQL 16 + PostGIS 3.4 Spatial Database (port 5432 → 5432)
+#
+# Usage:
+#   docker compose up --build          # Build & start all services
+#   docker compose up postgres         # Start PostGIS spatial DB only
+#   docker compose up backend          # Backend only (dev)
+#   docker compose up dashboard        # Dashboard only
+#   docker compose down -v             # Stop & remove volumes
+# ──────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  # ── PostgreSQL + PostGIS 3.4 Spatial Database ────────────────────────────────
+  postgres:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: whalelink_postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: whalelink
+      POSTGRES_USER: whalelink_user
+      POSTGRES_PASSWORD: whalelink_secure_pass_2026
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/db/schema_postgis.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U whalelink_user -d whalelink"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - whalelink_net
+
+  # ── Python FastAPI Backend ───────────────────────────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: whalelink_backend
+    ports:
+      - "8000:8000"
+    env_file: .env
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONPATH=/app
+      - DATABASE_URL=postgresql://whalelink_user:whalelink_secure_pass_2026@postgres:5432/whalelink
+    volumes:
+      - ./data:/app/data
+      - ./outputs:/app/outputs
+      - ./credentials:/app/credentials:ro
+      - ./runs:/app/runs:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - whalelink_net
+
+  # ── React Dashboard ─────────────────────────────────────────────────────────
+  dashboard:
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+    container_name: whalelink_dashboard
+    ports:
+      - "3000:80"
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      - backend
+    networks:
+      - whalelink_net
+
+# ── Shared Network & Persistent Volumes ───────────────────────────────────────
+networks:
+  whalelink_net:
+    driver: bridge
+
+volumes:
+  pgdata:
+    driver: local

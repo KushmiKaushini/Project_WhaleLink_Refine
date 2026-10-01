@@ -214,10 +214,10 @@ Weights & Biases automatically logs training loss, precision-recall curves, mAP 
 | `EARTHENGINE_PROJECT` | **Yes** (for GEE) | `your-cloud-project-id` | Google Cloud Project ID with Earth Engine API enabled |
 | `EE_SERVICE_ACCOUNT_EMAIL` | No | `""` | Optional service account email for headless servers |
 | `EE_SERVICE_ACCOUNT_KEY` | No | `""` | Path to service account `.json` key file |
-| `STUDY_AREA_MIN_LON` | No | `79.80` | Western longitude limit for Southern Sri Lanka waters |
-| `STUDY_AREA_MIN_LAT` | No | `5.20` | Southern latitude limit |
-| `STUDY_AREA_MAX_LON` | No | `81.60` | Eastern longitude limit |
-| `STUDY_AREA_MAX_LAT` | No | `6.20` | Northern latitude limit (Sri Lankan coastline) |
+| `STUDY_AREA_MIN_LON` | No | `79.00` | Western longitude limit for Sri Lanka maritime waters (Gulf of Mannar / Kalpitiya) |
+| `STUDY_AREA_MIN_LAT` | No | `5.00` | Southern latitude limit (Dondra Head / southern shipping lanes) |
+| `STUDY_AREA_MAX_LON` | No | `82.50` | Eastern longitude limit (Trincomalee / Bay of Bengal whale corridor) |
+| `STUDY_AREA_MAX_LAT` | No | `10.20` | Northern latitude limit (Palk Strait / Jaffna waters) |
 | `SENTINEL_COLLECTION` | No | `COPERNICUS/S2_SR_HARMONIZED` | Sentinel-2 surface reflectance collection |
 | `MAX_CLOUD_COVER_PERCENTAGE`| No | `15` | Cloud filter threshold (0–100%) |
 | `ROBOFLOW_API_KEY` | No | `""` | Roboflow API key for automatic dataset downloads |
@@ -247,12 +247,12 @@ python -m src.gee_connector --test
 ============================================================
 [SUCCESS] GEE Initialized successfully (Project: whalelink-sbbwd-412300)
 
-[+] Querying Sentinel-2 Imagery over Southern Sri Lanka...
-    Bounding Box: [79.8, 5.2, 81.6, 6.2]
-    Date Range:   2023-01-01 to 2024-12-31
+[+] Querying Sentinel-2 Imagery over Sri Lanka Maritime Waters (Island-Wide)...
+    Bounding Box: [79.0, 5.0, 82.5, 10.2]
+    Date Range:   2020-01-01 to 2030-01-01
     Max Clouds:   15%
-[[OK]] Available Sentinel-2 Scenes Found: 284
-[*] Sample Acquisition Dates: 2023-01-05, 2023-01-10, 2023-01-15...
+[[OK]] Available Sentinel-2 Scenes Found: 3975
+[*] Sample Acquisition Dates: 2020-01-03, 2020-01-03, 2020-01-03...
 ```
 
 ---

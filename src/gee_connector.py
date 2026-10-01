@@ -62,13 +62,17 @@ def load_env_file():
 # Load .env immediately
 load_env_file()
 
-# Default Southern Sri Lanka Ocean Study Area Bounding Box (WGS84 EPSG:4326)
+# Default Sri Lanka Island-Wide Maritime Study Area Bounding Box (WGS84 EPSG:4326)
 DEFAULT_BBOX = [
-    float(os.getenv("STUDY_AREA_MIN_LON", "79.80")),
-    float(os.getenv("STUDY_AREA_MIN_LAT", "5.20")),
-    float(os.getenv("STUDY_AREA_MAX_LON", "81.60")),
-    float(os.getenv("STUDY_AREA_MAX_LAT", "6.20")),
+    float(os.getenv("STUDY_AREA_MIN_LON", "79.00")),
+    float(os.getenv("STUDY_AREA_MIN_LAT", "5.00")),
+    float(os.getenv("STUDY_AREA_MAX_LON", "82.50")),
+    float(os.getenv("STUDY_AREA_MAX_LAT", "10.20")),
 ]
+
+# Default Satellite Observation Window (2020.01.01 - 2030.01.01)
+DEFAULT_START_DATE = os.getenv("DEFAULT_START_DATE", os.getenv("START_DATE", "2020-01-01"))
+DEFAULT_END_DATE = os.getenv("DEFAULT_END_DATE", os.getenv("END_DATE", "2030-01-01"))
 
 
 def is_gee_available():
@@ -212,11 +216,15 @@ def mask_s2_clouds(image):
     return image.updateMask(mask).divide(10000)
 
 
-def query_sentinel2_scenes(ee, start_date="2023-01-01", end_date="2024-12-31",
+def query_sentinel2_scenes(ee, start_date=None, end_date=None,
                            max_cloud=15, bbox=None, collection="COPERNICUS/S2_SR_HARMONIZED"):
     """
     Queries Sentinel-2 MSI Surface Reflectance scenes over the study area.
     """
+    if start_date is None:
+        start_date = DEFAULT_START_DATE
+    if end_date is None:
+        end_date = DEFAULT_END_DATE
     region = get_study_area(ee, bbox)
     s2 = (
         ee.ImageCollection(collection)
@@ -249,8 +257,8 @@ def parse_args():
     parser.add_argument("--auth", action="store_true", help="Launch interactive Earth Engine browser login")
     parser.add_argument("--test", action="store_true", help="Test GEE connection and authentication")
     parser.add_argument("--project", type=str, default=None, help="Google Cloud Project ID for GEE")
-    parser.add_argument("--start_date", type=str, default="2023-01-01", help="Start date (YYYY-MM-DD)")
-    parser.add_argument("--end_date", type=str, default="2024-12-31", help="End date (YYYY-MM-DD)")
+    parser.add_argument("--start_date", type=str, default=DEFAULT_START_DATE, help="Start date (YYYY-MM-DD)")
+    parser.add_argument("--end_date", type=str, default=DEFAULT_END_DATE, help="End date (YYYY-MM-DD)")
     parser.add_argument("--max_cloud", type=int, default=15, help="Max cloud cover percentage")
     return parser.parse_args()
 
@@ -273,7 +281,7 @@ def main():
 
     # If connection was successful, query collection metadata
     try:
-        print("\n[+] Querying Sentinel-2 Imagery over Southern Sri Lanka...")
+        print("\n[+] Querying Sentinel-2 Imagery over Sri Lanka Maritime Waters (Island-Wide)...")
         print(f"    Bounding Box: {DEFAULT_BBOX}")
         print(f"    Date Range:   {args.start_date} to {args.end_date}")
         print(f"    Max Clouds:   {args.max_cloud}%")

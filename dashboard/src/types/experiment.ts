@@ -1,46 +1,58 @@
 /**
- * TypeScript types matching the column headers produced by
- * Ultralytics YOLOv8 training — `results.csv` output format.
+ * Ultralytics YOLOv8 Training & Metric Types
  */
+
+export interface TrainingEpoch {
+  epoch: number
+  train_box_loss: number
+  train_cls_loss: number
+  train_dfl_loss: number
+  val_box_loss: number
+  val_cls_loss: number
+  val_dfl_loss: number
+  precision: number
+  recall: number
+  map50: number
+  map50_95: number
+  lr: number
+}
+
+export interface ExperimentSummary {
+  id: string
+  name: string
+  architecture: string
+  epochs: number
+  batchSize: number
+  precision: number
+  recall: number
+  f1_score: number
+  map50: number
+  map50_95: number
+  latency_ms: number
+  augmented: boolean
+  notes: string
+  rows?: TrainingEpoch[]
+}
 
 export interface MetricRow {
   epoch: number
-  'train/box_loss': number
-  'train/cls_loss': number
-  'train/dfl_loss': number
-  'metrics/precision(B)': number
-  'metrics/recall(B)': number
-  'metrics/mAP50(B)': number
-  'metrics/mAP50-95(B)': number
-  'val/box_loss': number
-  'val/cls_loss': number
-  'val/dfl_loss': number
+  'train/box_loss'?: number
+  'train/cls_loss'?: number
+  'train/dfl_loss'?: number
+  'metrics/precision(B)'?: number
+  'metrics/recall(B)'?: number
+  'metrics/mAP50(B)'?: number
+  'metrics/mAP50-95(B)'?: number
+  'val/box_loss'?: number
+  'val/cls_loss'?: number
+  'val/dfl_loss'?: number
+  [key: string]: number | undefined
 }
 
 export interface ExperimentConfig {
-  id: 'EXP-01' | 'EXP-02' | 'EXP-03' | 'EXP-04'
+  id: string
   label: string
-  architecture: 'yolov8n' | 'yolov8s'
-  weights: string
-  epochs: number
-  imgsz: 640 | 1024
-  batch: number
-  augmentation: string
-  /** Recharts stroke colour */
   color: string
-  /** Recharts fill colour (semi-transparent) */
-  colorAlpha: string
-  /** Path relative to public/data/ */
-  csvPath: string
-  /** Populated at runtime by useExperimentData hook */
+  csvUrl?: string
   rows?: MetricRow[]
-}
-
-export interface MetricSummary {
-  finalMap50: number
-  finalMap50_95: number
-  finalPrecision: number
-  finalRecall: number
-  /** Inference latency in ms per image — from manual benchmark */
-  inferMs: number
 }

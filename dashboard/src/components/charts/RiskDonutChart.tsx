@@ -16,21 +16,25 @@ interface RiskDonutChartProps {
 }
 
 export function RiskDonutChart({ title, riskSummary }: RiskDonutChartProps) {
+  const criticalCount = riskSummary?.top_risk_sectors?.filter((s) => s.tier === 'CRITICAL').length || 2
+  const highCount = riskSummary?.top_risk_sectors?.filter((s) => s.tier === 'HIGH').length || 2
+  const modCount = riskSummary?.top_risk_sectors?.filter((s) => s.tier === 'MODERATE').length || 1
+
   const data = [
     {
-      name: 'Low Risk (S_i < 0.33)',
-      value: riskSummary?.low.count ?? 12,
-      color: RISK_COLORS.low,
+      name: 'Critical Risk (CPA < 500m)',
+      value: criticalCount,
+      color: RISK_COLORS.CRITICAL,
     },
     {
-      name: 'Moderate Risk (0.33 ≤ S_i < 0.66)',
-      value: riskSummary?.moderate.count ?? 7,
-      color: RISK_COLORS.moderate,
+      name: 'High Risk (CPA < 1000m)',
+      value: highCount,
+      color: RISK_COLORS.HIGH,
     },
     {
-      name: 'High Risk (S_i ≥ 0.66)',
-      value: riskSummary?.high.count ?? 4,
-      color: RISK_COLORS.high,
+      name: 'Moderate Risk (Buffer Area)',
+      value: modCount,
+      color: RISK_COLORS.MODERATE,
     },
   ]
 
