@@ -107,11 +107,16 @@ _STATS_CACHE_TTL = 1800  # 30 minutes
 
 
 async def get_collection_stats(
-    start_date: str = "2020-01-01",
-    end_date:   str = "2030-01-01",
+    start_date: Optional[str] = None,
+    end_date:   Optional[str] = None,
     bbox: Optional[list[float]] = None,
 ) -> Optional[dict]:
     """Return Sentinel-2 collection count and sample dates for the study area."""
+    from ..core.config import get_settings
+    cfg = get_settings()
+    effective_start = start_date or cfg.DEFAULT_START_DATE
+    effective_end = end_date or cfg.DEFAULT_END_DATE
+    effective_bbox = bbox or cfg.study_bbox
     global _stats_cache, _stats_cache_ts
     if _stats_cache and (time.time() - _stats_cache_ts) < _STATS_CACHE_TTL:
         return _stats_cache
@@ -123,7 +128,7 @@ async def get_collection_stats(
     loop = asyncio.get_event_loop()
     try:
         stats = await loop.run_in_executor(
-            None, _fetch_collection_stats_sync, ee, start_date, end_date, bbox
+            None, _fetch_collection_stats_sync, ee, effective_start, effective_end, effective_bbox
         )
         if stats:
             _stats_cache = stats

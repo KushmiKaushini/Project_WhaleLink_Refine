@@ -19,12 +19,8 @@ import { Button } from '@/components/ui/button'
 import DeckGlReplayMap from '@/components/map/DeckGlReplayMap'
 import TrajectoryReplayControls from '@/components/replay/TrajectoryReplayControls'
 import IncidentReportModal from '@/components/reports/IncidentReportModal'
-import {
-  MOCK_TRAJECTORIES,
-  MOCK_HISTORICAL_SIGHTINGS,
-  MOCK_NEAR_MISS_INCIDENTS
-} from '@/lib/mockReplayData'
-import type { NearMissIncident } from '@/types/replay'
+import { apiReplayData } from '@/lib/apiClient'
+import type { VesselTrajectory, HistoricalWhaleSighting, NearMissIncident } from '@/types/replay'
 
 export default function ReplayPage() {
   const [currentTimeSec, setCurrentTimeSec] = useState<number>(3600 * 4 + 1800) // start at 04:30 UTC
@@ -32,10 +28,31 @@ export default function ReplayPage() {
   const [isPlaying, setIsPlaying] = useState<boolean>(true)
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(20)
   const [isLooping, setIsLooping] = useState<boolean>(true)
-  const [selectedIncident, setSelectedIncident] = useState<NearMissIncident | null>(MOCK_NEAR_MISS_INCIDENTS[0])
+  const [selectedIncident, setSelectedIncident] = useState<NearMissIncident | null>(null)
   const [showCurrentTss, setShowCurrentTss] = useState<boolean>(true)
   const [showProposedTss, setShowProposedTss] = useState<boolean>(true)
   const [isReportModalOpen, setIsReportModalOpen] = useState<boolean>(false)
+
+  const [trajectories, setTrajectories] = useState<VesselTrajectory[]>([])
+  const [whaleSightings, setWhaleSightings] = useState<HistoricalWhaleSighting[]>([])
+  const [nearMisses, setNearMisses] = useState<NearMissIncident[]>([])
+
+  useEffect(() => {
+    apiReplayData()
+      .then((data) => {
+        if (data) {
+          if (data.trajectories) setTrajectories(data.trajectories)
+          if (data.whaleSightings) setWhaleSightings(data.whaleSightings)
+          if (data.nearMisses) {
+            setNearMisses(data.nearMisses)
+            if (data.nearMisses.length > 0) {
+              setSelectedIncident(data.nearMisses[0])
+            }
+          }
+        }
+      })
+      .catch((err) => console.error('Failed to load replay data:', err))
+  }, [])
 
   const lastTimeRef = useRef<number>(performance.now())
 
@@ -157,9 +174,9 @@ export default function ReplayPage() {
             <DeckGlReplayMap
               currentTimeSec={currentTimeSec}
               trailLengthSec={trailLengthSec}
-              trajectories={MOCK_TRAJECTORIES}
-              whaleSightings={MOCK_HISTORICAL_SIGHTINGS}
-              nearMisses={MOCK_NEAR_MISS_INCIDENTS}
+              trajectories={trajectories}
+              whaleSightings={whaleSightings}
+              nearMisses={nearMisses}
               selectedIncident={selectedIncident}
               showCurrentTss={showCurrentTss}
               showProposedTss={showProposedTss}
@@ -179,7 +196,7 @@ export default function ReplayPage() {
             setTrailLengthSec={setTrailLengthSec}
             isLooping={isLooping}
             setIsLooping={setIsLooping}
-            nearMisses={MOCK_NEAR_MISS_INCIDENTS}
+            nearMisses={nearMisses}
             selectedIncident={selectedIncident}
             onSelectIncident={setSelectedIncident}
           />
@@ -260,7 +277,7 @@ export default function ReplayPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-xs">
-              {MOCK_NEAR_MISS_INCIDENTS.map((inc) => {
+              {nearMisses.map((inc) => {
                 const isSelected = selectedIncident?.incident_id === inc.incident_id
                 return (
                   <div

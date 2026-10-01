@@ -8,8 +8,22 @@ import {
   Polyline,
   Popup,
   Tooltip,
-  LayersControl
+  LayersControl,
+  useMap
 } from 'react-leaflet'
+
+// Recenter and invalidateSize helper component
+function LiveMapUpdater({ center, zoom }: { center: [number, number]; zoom: number }) {
+  const map = useMap()
+  React.useEffect(() => {
+    map.setView(center, zoom)
+    const t = setTimeout(() => {
+      map.invalidateSize()
+    }, 100)
+    return () => clearTimeout(t)
+  }, [center, zoom, map])
+  return null
+}
 import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
 import {
@@ -30,19 +44,21 @@ interface LiveMapProps {
   height?: string
 }
 
-// Available High-Resolution Keyless Basemaps (100% Free, Zero API Keys)
+import { getCartoTileUrl } from '@/lib/cartoConfig'
+
+// High-Resolution Basemaps powered by CARTO Maps API & Open GIS
 const BASEMAP_TILES = {
   dark: {
-    name: 'Tactical Dark',
-    url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+    name: 'CARTO Tactical Dark',
+    url: getCartoTileUrl('dark'),
     subdomains: 'abcd',
-    attribution: '&copy; CARTO &copy; OpenStreetMap'
+    attribution: '&copy; CARTO &copy; OpenStreetMap contributors'
   },
   voyager: {
-    name: 'Marine Ocean (Voyager)',
-    url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+    name: 'CARTO Marine Ocean (Voyager)',
+    url: getCartoTileUrl('voyager'),
     subdomains: 'abcd',
-    attribution: '&copy; CARTO &copy; OpenStreetMap'
+    attribution: '&copy; CARTO &copy; OpenStreetMap contributors'
   },
   satellite: {
     name: 'Satellite Imagery',
@@ -57,10 +73,10 @@ const BASEMAP_TILES = {
     attribution: '&copy; OpenStreetMap contributors'
   },
   light: {
-    name: 'Nautical Light',
-    url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+    name: 'CARTO Nautical Light',
+    url: getCartoTileUrl('light'),
     subdomains: 'abcd',
-    attribution: '&copy; CARTO &copy; OpenStreetMap'
+    attribution: '&copy; CARTO &copy; OpenStreetMap contributors'
   }
 }
 
@@ -73,8 +89,8 @@ export default function LiveMap({ height = '520px' }: LiveMapProps) {
   const [showDangerBuffers, setShowDangerBuffers] = useState(true)
   const [showCpaLines, setShowCpaLines] = useState(true)
 
-  const defaultCenter: [number, number] = [5.82, 80.50]
-  const defaultZoom = 9
+  const defaultCenter: [number, number] = [7.60, 80.70]
+  const defaultZoom = 7
 
   const vessels = useMemo(() => Array.from(vesselMap.values()), [vesselMap])
 
@@ -102,6 +118,7 @@ export default function LiveMap({ height = '520px' }: LiveMapProps) {
         scrollWheelZoom={true}
       >
         {/* Selected Live Basemap Tile Layer */}
+        <LiveMapUpdater center={defaultCenter} zoom={defaultZoom} />
         <TileLayer
           key={selectedBasemap}
           url={BASEMAP_TILES[selectedBasemap].url}
@@ -308,7 +325,7 @@ export default function LiveMap({ height = '520px' }: LiveMapProps) {
       </MapContainer>
 
       {/* Top Floating Basemap & Layer Control Switcher */}
-      <div className="absolute top-3 right-3 z-[400] bg-slate-900/90 backdrop-blur-md p-3 rounded-xl border border-slate-700 text-white text-xs shadow-xl space-y-2.5">
+      <div className="absolute top-3 right-3 z-[1000] bg-slate-900/90 backdrop-blur-md p-3 rounded-xl border border-slate-700 text-white text-xs shadow-xl space-y-2.5">
         <div className="flex items-center gap-2 font-bold text-slate-200 border-b border-slate-700 pb-1.5">
           <Layers className="w-3.5 h-3.5 text-ocean-400" />
           <span>Live Ocean Basemap</span>
@@ -364,7 +381,7 @@ export default function LiveMap({ height = '520px' }: LiveMapProps) {
       </div>
 
       {/* Bottom Floating Legend */}
-      <div className="absolute bottom-3 left-3 z-[400] bg-slate-900/90 backdrop-blur-md px-3 py-2 rounded-lg border border-slate-700 text-[11px] font-mono text-slate-300 flex items-center gap-4 shadow-lg">
+      <div className="absolute bottom-3 left-3 z-[1000] bg-slate-900/90 backdrop-blur-md px-3 py-2 rounded-lg border border-slate-700 text-[11px] font-mono text-slate-300 flex items-center gap-4 shadow-lg">
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
           <span>Live AIS ({vessels.length})</span>

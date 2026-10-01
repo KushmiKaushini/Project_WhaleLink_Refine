@@ -28,9 +28,19 @@ import {
 import { audioAlertManager } from '@/lib/audioChime'
 import { useAlertStore } from '@/store/useAlertStore'
 
-// ─── Constants ─────────────────────────────────────────────────────────────
+// ─── WebSocket Stream Configuration ──────────────────────────────────────────
 
-const WS_URL               = 'ws://localhost:8000/ws/live-stream'
+function getWebSocketUrl(): string {
+  if (typeof window === 'undefined') return 'ws://localhost:8000/ws/live-stream'
+  const loc = window.location
+  const isSecure = loc.protocol === 'https:'
+  const proto = isSecure ? 'wss:' : 'ws:'
+  if (loc.port === '5173' || loc.port === '3000' || loc.port === '4173') {
+    return `${proto}//${loc.hostname}:8000/ws/live-stream`
+  }
+  return `${proto}//${loc.host}/ws/live-stream`
+}
+
 const MAX_WHALE_EVENTS     = 100
 const MAX_ALERT_EVENTS     = 50
 const MAX_LATENCY_HISTORY  = 60    // last 60 samples for sparkline
@@ -226,7 +236,7 @@ export const useLiveStreamStore = create<LiveStreamState>((set, get) => {
 
     try {
       set({ status: 'CONNECTING' })
-      ws = new WebSocket(WS_URL)
+      ws = new WebSocket(getWebSocketUrl())
 
       ws.onopen = () => {
         set({ status: 'CONNECTED', reconnectAttempts: 0 })
@@ -253,6 +263,14 @@ export const useLiveStreamStore = create<LiveStreamState>((set, get) => {
         if (isSimulated) return
 
         const nextAttempt = reconnectAttempts + 1
+
+        // After 3 failed attempts, fall back to simulation mode gracefully
+        if (nextAttempt >= 3) {
+          set({ status: 'SIMULATED', reconnectAttempts: nextAttempt, isSimulated: true })
+          startSimulation()
+          return
+        }
+
         const delay = Math.min(RECONNECT_BASE_MS * 2 ** reconnectAttempts, RECONNECT_MAX_MS)
         set({ status: 'RECONNECTING', reconnectAttempts: nextAttempt })
 
@@ -313,9 +331,9 @@ export const useLiveStreamStore = create<LiveStreamState>((set, get) => {
     whaleEvents: [],
     alertEvents: [],
 
-    isSimulated: true,   // default to simulation — no backend required
+    isSimulated: false,  // Attempt real backend first; auto-falls back to simulation on WS failure
     isPaused: false,
-    filterBbox: [79.8, 5.2, 81.6, 6.2],
+    filterBbox: [79.0, 5.0, 82.5, 10.2],
 
     connect,
     disconnect,

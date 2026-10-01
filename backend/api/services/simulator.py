@@ -43,44 +43,98 @@ VESSEL_POOL = [
     {"mmsi": "401294710", "vessel_name": "STAR INDUS",         "vessel_type": VesselTypeCode.CARGO,        "flag": "🇵🇰", "call_sign": "AP8EZ", "length_m": 148, "beam_m": 24, "destination": "PKKHI"},
 ]
 
+# ─── Navigable Marine Shipping Corridors (Offshore Waters Only) ───────────────
+# Defines boundaries and headings for realistic vessel navigation around Sri Lanka.
+# Ensures vessels NEVER generate or navigate across the Sri Lankan landmass.
+
+MARINE_CORRIDORS = [
+    # 1. Southern Main International TSS Highway (South of Dondra Head 5.92°N)
+    {
+        "id": "southern_tss",
+        "weight": 0.70,
+        "lat_min": 5.42, "lat_max": 5.86,
+        "lon_min": 79.20, "lon_max": 82.40,
+        "headings": [90.0, 270.0],  # Eastbound or Westbound
+    },
+    # 2. Colombo Port Western Deepwater Approach (West of Coastline 79.84°E)
+    {
+        "id": "colombo_approach",
+        "weight": 0.15,
+        "lat_min": 6.60, "lat_max": 7.25,
+        "lon_min": 79.15, "lon_max": 79.72,
+        "headings": [25.0, 205.0],  # Northbound / Southbound
+    },
+    # 3. Trincomalee Eastern Bay Approach (East of Coastline 81.25°E)
+    {
+        "id": "trinco_channel",
+        "weight": 0.10,
+        "lat_min": 8.35, "lat_max": 8.85,
+        "lon_min": 81.35, "lon_max": 82.40,
+        "headings": [80.0, 260.0],
+    },
+    # 4. Hambantota South-East Feeder Channel (South-East Ocean)
+    {
+        "id": "hambantota_feeder",
+        "weight": 0.05,
+        "lat_min": 5.60, "lat_max": 6.00,
+        "lon_min": 81.15, "lon_max": 81.90,
+        "headings": [60.0, 240.0],
+    },
+]
+
 # Approximate vessel state (persistent across updates to simulate movement)
 _vessel_states: dict[str, dict] = {}
 
 def _init_vessel_state(v: dict) -> dict:
-    """Initialise persistent movement state for a vessel."""
-    bbox = settings.study_bbox
-    # Place vessels along the southern shipping lane (Dondra Head corridor)
+    """Initialise persistent movement state strictly within offshore shipping lanes."""
+    weights = [c["weight"] for c in MARINE_CORRIDORS]
+    corridor = random.choices(MARINE_CORRIDORS, weights=weights, k=1)[0]
+
+    base_heading = random.choice(corridor["headings"])
+    cog = (base_heading + random.uniform(-10.0, 10.0)) % 360.0
+
+    lat = round(random.uniform(corridor["lat_min"], corridor["lat_max"]), 6)
+    lon = round(random.uniform(corridor["lon_min"], corridor["lon_max"]), 6)
+    sog = round(random.uniform(12.0, 21.5), 1)
+
     return {
         **v,
-        "lat":       random.uniform(bbox[1] + 0.3, bbox[1] + 1.5),
-        "lon":       random.uniform(bbox[0] + 0.5, bbox[2] - 0.5),
-        "sog_knots": random.uniform(12.0, 22.0),
-        "cog_deg":   random.choice([90.0, 270.0]) + random.uniform(-15, 15),
-        "heading_deg": 0.0,
-        "draught_m":  random.uniform(8.0, 15.0),
-        "nav_status": "Under way using engine",
-        "is_in_whale_zone": False,
+        "corridor_id": corridor["id"],
+        "lat":         lat,
+        "lon":         lon,
+        "sog_knots":   sog,
+        "cog_deg":     cog,
+        "heading_deg": cog,
+        "draught_m":   round(random.uniform(8.0, 16.5), 1),
+        "nav_status":  "Under way using engine",
+        "is_in_whale_zone": lat < 6.20,
         "distance_to_nearest_whale_m": None,
     }
 
 def _advance_vessel(state: dict) -> dict:
-    """Move vessel position one timestep based on SOG/COG."""
+    """Move vessel position one timestep along its assigned marine corridor."""
     dt_hours = settings.SIM_AIS_INTERVAL_SEC / 3600.0
     d_nm = state["sog_knots"] * dt_hours
     cog_rad = math.radians(state["cog_deg"])
     d_lat = (d_nm / 60.0) * math.cos(cog_rad)
-    d_lon = (d_nm / 60.0) * math.sin(cog_rad) / math.cos(math.radians(state["lat"]))
-    state["lat"] = round(state["lat"] + d_lat, 6)
-    state["lon"] = round(state["lon"] + d_lon, 6)
+    d_lon = (d_nm / 60.0) * math.sin(cog_rad) / math.cos(math.radians(max(0.1, state["lat"])))
+
+    new_lat = round(state["lat"] + d_lat, 6)
+    new_lon = round(state["lon"] + d_lon, 6)
+
+    corr = next((c for c in MARINE_CORRIDORS if c["id"] == state.get("corridor_id")), MARINE_CORRIDORS[0])
+
+    # Reverse heading and clamp if vessel reaches boundary of its sea lane
+    if (new_lon > corr["lon_max"] or new_lon < corr["lon_min"] or
+            new_lat > corr["lat_max"] or new_lat < corr["lat_min"]):
+        state["cog_deg"] = (state["cog_deg"] + 180.0 + random.uniform(-8.0, 8.0)) % 360.0
+        new_lat = max(corr["lat_min"], min(corr["lat_max"], new_lat))
+        new_lon = max(corr["lon_min"], min(corr["lon_max"], new_lon))
+
+    state["lat"] = new_lat
+    state["lon"] = new_lon
     state["heading_deg"] = state["cog_deg"]
-    # Wrap vessels that leave the study area
-    bbox = settings.study_bbox
-    if state["lon"] > bbox[2] + 2:
-        state["lon"] = bbox[0] + 0.5
-    if state["lon"] < bbox[0] - 2:
-        state["lon"] = bbox[2] - 0.5
-    # Whale zone indicator (southern corridor)
-    state["is_in_whale_zone"] = state["lat"] < 6.5
+    state["is_in_whale_zone"] = new_lat < 6.20
     state["timestamp_utc"] = datetime.datetime.utcnow().isoformat() + "Z"
     return state
 

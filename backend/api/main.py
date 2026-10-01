@@ -19,7 +19,7 @@ from .core.config import get_settings
 from .routers.api_router import router as rest_router
 from .routers.ws_router import router as ws_router
 from .routers.db_router import router as db_router
-from .services import simulator
+from .services import simulator, ais_live_service
 from backend.db.init_db import init_tables
 
 settings = get_settings()
@@ -36,9 +36,9 @@ log = logging.getLogger("whalelink.app")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Start/stop background tasks tied to the application lifetime."""
+    """Start/stop real live background services tied to application lifetime."""
     log.info("=" * 60)
-    log.info("  Project WhaleLink — Backend API v2.0.0 starting…")
+    log.info("  Project WhaleLink — Real-Time Maritime Surveillance API v2.0.0")
     log.info("  Study Area: %s", settings.study_bbox)
     log.info("  Date Range: %s → %s", settings.DEFAULT_START_DATE, settings.DEFAULT_END_DATE)
     log.info("=" * 60)
@@ -46,9 +46,9 @@ async def lifespan(app: FastAPI):
         await init_tables()
     except Exception as e:
         log.warning("Database table initialization notice: %s", e)
-    await simulator.start_simulation()
+    ais_live_service.start_ais_live_stream()
     yield
-    await simulator.stop_simulation()
+    ais_live_service.stop_ais_live_stream()
     log.info("WhaleLink API shut down cleanly.")
 
 

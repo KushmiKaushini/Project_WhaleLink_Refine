@@ -15,7 +15,6 @@ import { Button } from '@/components/ui/button'
 import WhaleMap from '@/components/map/WhaleMap'
 import { useDashboardStore } from '@/store/useDashboardStore'
 import { WhaleFeature } from '@/types/detection'
-import { MOCK_DETECTIONS } from '@/lib/mockData'
 
 export default function MapPage() {
   const { detections } = useDashboardStore()
@@ -26,7 +25,7 @@ export default function MapPage() {
   const [selectedDetection, setSelectedDetection] = useState<WhaleFeature | null>(null)
   const [searchQuery, setSearchQuery] = useState<string>('')
 
-  const featureList = detections?.features || MOCK_DETECTIONS.features || []
+  const featureList = detections?.features || []
 
   // Filter detections based on confidence, tier, and search query
   const filteredDetections = useMemo(() => {
@@ -73,7 +72,7 @@ export default function MapPage() {
               variant="darkOutline"
               size="sm"
               onClick={() => {
-                const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(detections || MOCK_DETECTIONS))
+                const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(detections || { type: 'FeatureCollection', features: [] }))
                 const dlAnchor = document.createElement('a')
                 dlAnchor.setAttribute('href', dataStr)
                 dlAnchor.setAttribute('download', 'whale_detections.geojson')

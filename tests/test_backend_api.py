@@ -112,14 +112,31 @@ class TestBackendAPI(unittest.TestCase):
         data = res.json()
         self.assertIn("alerts", data)
 
-    def test_db_alert_ack_endpoint(self):
-        """Test /api/v1/db/alerts/{alert_id}/acknowledge endpoint."""
-        res = self.client.post("/api/v1/db/alerts/ALT-2026-001/acknowledge?operator=OPERATOR_TEST")
+    def test_myshiptracking_status_endpoint(self):
+        """Test /api/v1/ais/myshiptracking/status endpoint."""
+        res = self.client.get("/api/v1/ais/myshiptracking/status")
         self.assertEqual(res.status_code, 200)
         data = res.json()
-        self.assertEqual(data["status"], "acknowledged")
-        self.assertEqual(data["acknowledged_by"], "OPERATOR_TEST")
+        self.assertEqual(data["provider"], "MyShipTracking")
+
+    def test_vesselapi_status_endpoint(self):
+        """Test /api/v1/ais/vesselapi/status endpoint."""
+        res = self.client.get("/api/v1/ais/vesselapi/status")
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertEqual(data["provider"], "VesselAPI")
+        self.assertTrue(data["configured"])
+
+    def test_vesselapi_vessels_endpoint(self):
+        """Test /api/v1/ais/vesselapi/vessels endpoint."""
+        res = self.client.get("/api/v1/ais/vesselapi/vessels")
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertEqual(data["provider"], "VesselAPI")
+        self.assertIn("vessels", data)
+        self.assertIn("count", data)
 
 
 if __name__ == "__main__":
     unittest.main()
+

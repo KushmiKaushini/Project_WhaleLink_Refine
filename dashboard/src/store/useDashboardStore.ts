@@ -2,7 +2,6 @@ import { create } from 'zustand'
 import type { ExperimentSummary } from '@/types/experiment'
 import type { WhaleFeatureCollection } from '@/types/detection'
 import type { RiskSummary } from '@/types/risk'
-import { MOCK_EXPERIMENTS, MOCK_DETECTIONS, MOCK_RISK_SUMMARY } from '@/lib/mockData'
 import {
   apiDetectionsGeoJSON,
   apiRiskSummary,
@@ -87,9 +86,9 @@ function adaptRiskSummary(data: RiskSummaryResponse): RiskSummary {
 // ─── Store ───────────────────────────────────────────────────────────────────
 
 export const useDashboardStore = create<DashboardState>((set) => ({
-  experiments:          MOCK_EXPERIMENTS || [],
-  detections:           MOCK_DETECTIONS || { type: 'FeatureCollection', features: [] },
-  riskSummary:          MOCK_RISK_SUMMARY,
+  experiments:          [],
+  detections:           { type: 'FeatureCollection', features: [] },
+  riskSummary:          null,
   isLoading:            false,
   isBackendConnected:   false,
   mapLayerVisibility:   { detections: true, ais: true, risk: true },

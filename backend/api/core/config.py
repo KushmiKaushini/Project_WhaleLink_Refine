@@ -44,6 +44,9 @@ class Settings(BaseSettings):
     DEFAULT_START_DATE: str = "2020-01-01"
     DEFAULT_END_DATE:   str = "2030-01-01"
 
+    # ── CARTO API ─────────────────────────────────────────────────────────────
+    CARTO_API_KEY: str = "cb1_45tn_1_19e705328c6aa8bb05a18d89"
+
     # ── Paths ─────────────────────────────────────────────────────────────────
     PROJECT_ROOT_PATH: str   = str(PROJECT_ROOT)
     RAW_DATA_DIR: str        = str(PROJECT_ROOT / "data" / "raw")
@@ -57,11 +60,20 @@ class Settings(BaseSettings):
     MODEL_WEIGHTS: str = str(PROJECT_ROOT / "runs" / "detect" / "exp03_augmented_small" / "weights" / "best.pt")
     FALLBACK_WEIGHTS: str = "yolov8s.pt"
 
-    # ── Live stream simulation ─────────────────────────────────────────────────
-    SIM_AIS_INTERVAL_SEC:   float = 2.0
-    SIM_WHALE_INTERVAL_SEC: float = 12.0
-    SIM_ALERT_INTERVAL_SEC: float = 20.0
-    SIM_HEARTBEAT_SEC:      float = 5.0
+    # ── Live AIS Ingestion ────────────────────────────────────────────────────
+    AIS_API_KEY: str                      = ""
+    AISSTREAM_API_KEY: str                = ""
+    AIS_STREAM_URL: str                   = "wss://stream.aisstream.io/v0/stream"
+    MYSHIPTRACKING_API_KEY: str           = ""
+    MYSHIPTRACKING_BASE_URL: str          = "https://api.myshiptracking.com/api/v2"
+    MYSHIPTRACKING_POLL_INTERVAL_SEC: float = 15.0
+    VESSELAPI_KEY: str                    = "71fb0ea403d0ee0500fa14d3639783bc047a38f32cffce60117da0ab0f448f66"
+    VESSELAPI_BASE_URL: str               = "https://api.vesselapi.com/v1"
+    VESSELAPI_POLL_INTERVAL_SEC: float    = 15.0
+    AIS_INGEST_INTERVAL_SEC: float        = 2.0
+    WHALE_POLL_INTERVAL_SEC: float        = 30.0
+    COLLISION_CHECK_INTERVAL_SEC: float   = 3.0
+    HEARTBEAT_INTERVAL_SEC:  float        = 5.0
 
     @property
     def study_bbox(self) -> list[float]:

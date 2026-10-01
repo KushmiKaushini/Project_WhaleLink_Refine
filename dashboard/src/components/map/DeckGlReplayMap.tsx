@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react'
 import DeckGL from '@deck.gl/react'
-import { TripsLayer } from '@deck.gl/geo-layers'
-import { ScatterplotLayer, PathLayer, TextLayer } from '@deck.gl/layers'
+import { TripsLayer, TileLayer } from '@deck.gl/geo-layers'
+import { ScatterplotLayer, PathLayer, TextLayer, BitmapLayer } from '@deck.gl/layers'
+import { getDeckGlCartoTileUrl } from '@/lib/cartoConfig'
 import type { VesselTrajectory, HistoricalWhaleSighting, NearMissIncident } from '@/types/replay'
 
 interface DeckGlReplayMapProps {
@@ -17,12 +18,12 @@ interface DeckGlReplayMapProps {
 }
 
 const INITIAL_VIEW_STATE = {
-  longitude: 80.50,
-  latitude: 5.82,
-  zoom: 9.8,
-  minZoom: 8,
+  longitude: 80.70,
+  latitude: 7.20,
+  zoom: 7.2,
+  minZoom: 5,
   maxZoom: 15,
-  pitch: 35,
+  pitch: 25,
   bearing: 0
 }
 
@@ -85,6 +86,25 @@ export default function DeckGlReplayMap({
 
   // Deck.gl WebGL Layer Pipeline
   const layers = [
+    // 0. CARTO Tactical Dark Basemap Tile Layer
+    new TileLayer({
+      id: 'carto-basemap-layer',
+      data: getDeckGlCartoTileUrl('dark'),
+      minZoom: 0,
+      maxZoom: 19,
+      tileSize: 256,
+      renderSubLayers: (props: any) => {
+        const {
+          bbox: { west, south, east, north }
+        } = props.tile
+        return new BitmapLayer(props, {
+          data: undefined,
+          image: props.data,
+          bounds: [west, south, east, north]
+        })
+      }
+    }),
+
     // 1. Existing IMO TSS Corridors (PathLayer)
     showCurrentTss &&
       new PathLayer({

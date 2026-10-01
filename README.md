@@ -208,48 +208,103 @@ Project_WhaleLink_Refine/
 
 ---
 
-## 7. Quick Start & Execution Guide
+## 7. Quick Start & Launch Guide
 
-### Option 1: GPU Training on Google Colab (Recommended)
+### ⚡ Option 1: One-Click Full-Stack Startup (Recommended)
+
+Run both the FastAPI backend and Vite React dashboard together with automated dependency and health checks:
+
+```bash
+# Make script executable (first time only)
+chmod +x start.sh
+
+# Start backend & frontend in one command
+./start.sh
+```
+
+- **Dashboard Web UI:** [`http://localhost:5173`](http://localhost:5173) (or [`http://localhost:3000`](http://localhost:3000))
+- **Backend API & Swagger Docs:** [`http://localhost:8000/docs`](http://localhost:8000/docs)
+- **Health Telemetry:** [`http://localhost:8000/api/v1/health`](http://localhost:8000/api/v1/health)
+- **Live WebSocket AIS Stream:** `ws://localhost:8000/ws/live-stream`
+- Press `Ctrl+C` to cleanly stop both services.
+
+---
+
+### 🚀 Option 2: Launching Services Separately
+
+#### Step 1: Start the FastAPI Backend Server
+
+```bash
+# 1. Activate the Python virtual environment
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+
+# 2. (First-time only) Install Python dependencies
+pip install -r requirements.txt
+
+# 3. Launch the FastAPI backend server on port 8000
+uvicorn backend.api.main:app --host 0.0.0.0 --port 8000 --reload
+```
+- **Backend API & Swagger Docs:** [`http://localhost:8000/docs`](http://localhost:8000/docs)
+- **Health Check:** [`http://localhost:8000/api/v1/health`](http://localhost:8000/api/v1/health)
+- **WebSocket Live AIS Stream:** `ws://localhost:8000/ws/live-stream`
+
+---
+
+#### Step 2: Start the React Analytics Dashboard
+
+In a separate terminal:
+
+```bash
+# 1. Navigate to the dashboard directory
+cd dashboard
+
+# 2. (First-time only) Install frontend packages
+npm install
+
+# 3. Start the Vite development server
+npm run dev
+```
+- **Dashboard Web UI:** [`http://localhost:5173`](http://localhost:5173) (or [`http://localhost:3000`](http://localhost:3000))
+
+---
+
+### 🧪 Running Unit Tests & Verification
+
+```bash
+# Run the complete test suite (57 automated tests)
+python -m unittest discover tests
+
+# Build and verify the frontend bundle
+cd dashboard && npm run build
+```
+
+---
+
+### 📡 Active Live Services & Integrations
+
+| Service / Feed | Endpoint / Provider | Status | Description |
+|---|---|---|---|
+| **Live AIS Ingestion** | `VesselAPI` (`api.vesselapi.com/v1`) | **Active** | Real-time AIS vessel telemetry across the Sri Lanka EEZ |
+| **Failover AIS Provider** | `MyShipTracking` (`api.myshiptracking.com/api/v2`) | **Active** | Terrestrial AIS backup feed with auto-polling |
+| **High-Res Basemaps** | `CARTO Maps API` (`basemaps.cartocdn.com`) | **Active** | Raster basemaps (Dark Matter, Voyager Ocean, Light) |
+| **Collision Engine** | `backend/api/services/collision_engine.py` | **Active** | Kinematic CPA / TCPA predictive collision risk math |
+| **Study Area** | Sri Lanka Island-Wide EEZ | **Configured** | `[79.00°E, 5.00°N] → [82.50°E, 10.20°N]` (`2020-01-01` to `2030-01-01`) |
+
+---
+
+### Additional Execution Modes
+
+#### Option A: GPU Training on Google Colab
 1. Upload this repository to **Google Drive** (`/content/drive/MyDrive/Project_WhaleLink_Refine`).
 2. Open [`notebooks/WhaleLink_Phase3_Colab_Master.ipynb`](./notebooks/WhaleLink_Phase3_Colab_Master.ipynb) in Google Colab.
 3. Switch runtime to **T4 GPU** (**Runtime -> Change runtime type -> T4 GPU**).
 4. Run all cells to execute training, ablation, and SAHI inference.
 5. Review [**Google Colab Guide**](./docs/07_Colab_Training_And_Execution_Guide.md) for step-by-step guidance.
 
-### Option 2: Running Locally (Python Backend)
-
+#### Option B: Ingest Newest Sentinel-2 Scene from GEE (Option A)
 ```bash
-# 1. Create and activate virtual environment
-python3 -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-
-# 2. Install dependencies
-pip install -r requirements.txt
-
-# 3. Test Google Earth Engine API connection
 python -m src.gee_connector --test
-
-# 4. Ingest newest Sentinel-2 scene from GEE & run inference (Option A)
 python main.py --fetch-latest
-
-# 5. Run full local Phase 3 pipeline
-python main.py
-```
-
-### Option 3: Launching the Web Dashboard (`dashboard/`)
-
-```bash
-# 1. Navigate to the dashboard directory
-cd dashboard
-
-# 2. Install frontend dependencies
-npm install
-
-# 3. Launch Vite development server with instant Hot Module Replacement (HMR)
-npm run dev
-
-# Dashboard accessible at: http://localhost:5173
 ```
 
 ---

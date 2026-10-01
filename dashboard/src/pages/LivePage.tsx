@@ -203,10 +203,10 @@ export default function LivePage() {
           </div>
           <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400">
             <span className="bg-slate-800 px-2.5 py-1 rounded-md border border-slate-700">
-              5.20°N–6.20°N · 79.80°E–81.60°E
+              5.00°N–10.20°N · 79.00°E–82.50°E
             </span>
             <Badge variant="outline" className="border-slate-700 text-slate-300">
-              Dondra Head TSS
+              Sri Lanka Island-Wide EEZ
             </Badge>
           </div>
         </div>
@@ -225,7 +225,7 @@ export default function LivePage() {
                     Live AIS Vessel Traffic
                   </CardTitle>
                   <CardDescription className="text-xs">
-                    Southern Sri Lankan Waters (5.2°N–6.2°N, 79.8°E–81.6°E) · Updated every 2s
+                    Sri Lanka Island-Wide Maritime Waters (5.00°N–10.20°N, 79.00°E–82.50°E) · Updated every 2s
                   </CardDescription>
                 </div>
                 {isPaused && <Badge variant="warning" className="text-xs">PAUSED</Badge>}

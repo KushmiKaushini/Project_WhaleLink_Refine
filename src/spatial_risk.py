@@ -39,8 +39,33 @@ GEOJSON_DIR = OUTPUTS_DIR / "geojson"
 MAPS_DIR = OUTPUTS_DIR / "maps"
 METRICS_DIR = OUTPUTS_DIR / "metrics"
 
-# Southern Sri Lanka Maritime Study Area Bounding Box (WGS84 EPSG:4326)
-DEFAULT_BBOX = [79.80, 5.20, 81.60, 6.20]  # [min_lon, min_lat, max_lon, max_lat]
+def _load_env_file():
+    env_path = PROJECT_ROOT / ".env"
+    if not env_path.exists():
+        return
+    try:
+        with open(env_path, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, val = line.split("=", 1)
+                key = key.strip()
+                val = val.strip().strip("'\"")
+                if key and key not in os.environ:
+                    os.environ[key] = val
+    except Exception:
+        pass
+
+_load_env_file()
+
+# Sri Lanka Island-Wide Maritime Study Area Bounding Box (WGS84 EPSG:4326)
+DEFAULT_BBOX = [
+    float(os.getenv("STUDY_AREA_MIN_LON", "79.00")),
+    float(os.getenv("STUDY_AREA_MIN_LAT", "5.00")),
+    float(os.getenv("STUDY_AREA_MAX_LON", "82.50")),
+    float(os.getenv("STUDY_AREA_MAX_LAT", "10.20")),
+]
 
 
 def generate_baseline_ais_traffic(n_records=3500, bbox=None, seed=42):

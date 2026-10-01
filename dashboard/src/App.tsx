@@ -13,17 +13,20 @@ import LivePage from '@/pages/LivePage'
 import ReplayPage from '@/pages/ReplayPage'
 import SeverityAlertBanner from '@/components/alerts/SeverityAlertBanner'
 import { useDashboardStore } from '@/store/useDashboardStore'
+import { useAlertStore } from '@/store/useAlertStore'
 
 /**
  * WhaleLink SBBWD Analytics Console — Master SaaS Application Component
  */
 export default function App() {
   const fetchAll = useDashboardStore((s) => s.fetchAll)
+  const fetchAlertsAndDirectives = useAlertStore((s) => s.fetchAlertsAndDirectives)
 
   useEffect(() => {
-    // Attempt to load real data from backend; falls back to mock data on failure
+    // Ingest live intelligence from backend API & PostgreSQL/PostGIS database
     fetchAll()
-  }, [fetchAll])
+    fetchAlertsAndDirectives()
+  }, [fetchAll, fetchAlertsAndDirectives])
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans antialiased">

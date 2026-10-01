@@ -69,27 +69,29 @@ async def satellite_latest() -> dict:
 
 @router.get("/satellite/stats", summary="Sentinel-2 collection statistics")
 async def satellite_stats(
-    start_date: str = Query("2020-01-01", description="Start date YYYY-MM-DD"),
-    end_date:   str = Query("2030-01-01", description="End date YYYY-MM-DD"),
+    start_date: Optional[str] = Query(None, description="Start date YYYY-MM-DD (defaults to configured DEFAULT_START_DATE)"),
+    end_date:   Optional[str] = Query(None, description="End date YYYY-MM-DD (defaults to configured DEFAULT_END_DATE)"),
 ) -> dict:
     """Returns scene count and sample dates for the study period."""
+    effective_start = start_date or settings.DEFAULT_START_DATE
+    effective_end = end_date or settings.DEFAULT_END_DATE
     stats = await gee_service.get_collection_stats(
-        start_date=start_date,
-        end_date=end_date,
+        start_date=effective_start,
+        end_date=effective_end,
         bbox=settings.study_bbox,
     )
     if stats is None:
         return {
             "available": False,
             "message": "GEE not connected",
-            "start_date": start_date,
-            "end_date": end_date,
+            "start_date": effective_start,
+            "end_date": effective_end,
             "bbox": settings.study_bbox,
         }
     return {
         "available": True,
-        "start_date": start_date,
-        "end_date": end_date,
+        "start_date": effective_start,
+        "end_date": effective_end,
         "bbox": settings.study_bbox,
         **stats,
     }
@@ -166,3 +168,56 @@ async def study_area_config() -> dict:
         "projection": "EPSG:4326 (WGS84)",
         "gsd_m":      10,
     }
+
+
+# ─── 24h Trajectory Replay ───────────────────────────────────────────────────
+
+@router.get("/replay/data", summary="24-hour historical vessel trajectory & sighting replay data")
+async def replay_data() -> dict:
+    from ..services.replay_service import get_replay_data
+    return get_replay_data()
+
+
+# ─── MyShipTracking Live AIS Integration ──────────────────────────────────────
+
+@router.get("/ais/myshiptracking/status", summary="MyShipTracking API connection status & health")
+async def myshiptracking_status() -> dict:
+    from ..services.myshiptracking_service import check_myshiptracking_status
+    return await check_myshiptracking_status()
+
+
+@router.get("/ais/myshiptracking/vessels", summary="Query live vessels in Sri Lanka EEZ via MyShipTracking")
+async def myshiptracking_vessels(
+    minutes_back: int = Query(30, ge=1, le=120, description="Max age of AIS position report in minutes")
+) -> dict:
+    from ..services.myshiptracking_service import fetch_vessels_in_zone
+    vessels = await fetch_vessels_in_zone(bbox=settings.study_bbox, minutes_back=minutes_back)
+    return {
+        "provider": "MyShipTracking",
+        "study_bbox": settings.study_bbox,
+        "minutes_back": minutes_back,
+        "count": len(vessels),
+        "vessels": vessels,
+    }
+
+
+# ─── VesselAPI Live AIS Integration ───────────────────────────────────────────
+
+@router.get("/ais/vesselapi/status", summary="VesselAPI connection status & grid health")
+async def vesselapi_status() -> dict:
+    from ..services.vesselapi_service import check_vesselapi_status
+    return await check_vesselapi_status()
+
+
+@router.get("/ais/vesselapi/vessels", summary="Query live vessels in Sri Lanka EEZ via VesselAPI")
+async def vesselapi_vessels() -> dict:
+    from ..services.vesselapi_service import fetch_vessels_in_study_area
+    vessels = await fetch_vessels_in_study_area(bbox=settings.study_bbox)
+    return {
+        "provider": "VesselAPI",
+        "study_bbox": settings.study_bbox,
+        "count": len(vessels),
+        "vessels": vessels,
+    }
+
+
