@@ -9,7 +9,7 @@ WORKDIR /app
 # System deps for rasterio, opencv, geopandas
 RUN apt-get update && apt-get install -y --no-install-recommends \
         gdal-bin libgdal-dev libgeos-dev libproj-dev \
-        libgl1-mesa-glx libglib2.0-0 curl \
+        libgl1 libglib2.0-0 curl \
     && rm -rf /var/lib/apt/lists/*
 
 # Python deps — copy requirements first for layer caching
@@ -19,10 +19,8 @@ RUN pip install --no-cache-dir -r requirements.txt -r requirements-backend.txt
 # Copy project source
 COPY src/   ./src/
 COPY backend/ ./backend/
-COPY credentials/ ./credentials/
-COPY outputs/ ./outputs/
-COPY data/ ./data/
-COPY .env .env
+
+RUN mkdir -p /app/data /app/outputs /app/credentials
 
 ENV PYTHONPATH=/app
 ENV PYTHONUNBUFFERED=1

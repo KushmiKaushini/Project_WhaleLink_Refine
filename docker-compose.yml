@@ -52,6 +52,8 @@ services:
     environment:
       - PYTHONUNBUFFERED=1
       - PYTHONPATH=/app
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
       - DATABASE_URL=postgresql://whalelink_user:whalelink_secure_pass_2026@postgres:5432/whalelink
     volumes:
       - ./data:/app/data
@@ -59,6 +61,7 @@ services:
       - ./credentials:/app/credentials:ro
       - ./runs:/app/runs:ro
     restart: unless-stopped
+    runtime: nvidia
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
       interval: 30s
