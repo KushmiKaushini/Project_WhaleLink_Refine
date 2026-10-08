@@ -164,7 +164,7 @@ xychart-beta
 | **`exp02_baseline_small`** | YOLOv8s (Small) | 50 | Standard (None) | $\mathbf{0.8258}$ | $0.7957$ | $0.8105$ | $0.8620$ | $0.4347$ | Evaluated |
 | **`exp03_augmented_small`** | YOLOv8s (Small) | 100 | Glint, Waves, Turbidity | $0.8252$ | $0.8088$ | $\mathbf{0.8169}$ | $\mathbf{0.8713}$ | $0.4249$ | **Deployed** |
 
-*Reference: [`outputs/metrics/ablation_study.csv`](./outputs/metrics/ablation_study.csv) and [`outputs/metrics/baseline_results.csv`](./outputs/metrics/baseline_results.csv)*
+*Ablation benchmark metrics are generated locally during model evaluation (`src/evaluate.py`).*
 
 ---
 
@@ -181,19 +181,19 @@ To combat the severe false-positive and miss rates caused by oceanic environment
   </tr>
   <tr>
     <td align="center">
-      <a href="./outputs/predictions/baseline/val_batch0_pred.jpg">
-        <img src="outputs/predictions/baseline/val_batch0_pred.jpg" alt="Baseline Model Predictions" width="100%" />
+      <a href="./docs/images/val_baseline_pred.jpg">
+        <img src="docs/images/val_baseline_pred.jpg" alt="Baseline Model Predictions" width="100%" />
       </a>
     </td>
     <td align="center">
-      <a href="./outputs/predictions/augmented/val_batch0_pred.jpg">
-        <img src="outputs/predictions/augmented/val_batch0_pred.jpg" alt="Marine-Augmented Model Predictions" width="100%" />
+      <a href="./docs/images/val_augmented_pred.jpg">
+        <img src="docs/images/val_augmented_pred.jpg" alt="Marine-Augmented Model Predictions" width="100%" />
       </a>
     </td>
   </tr>
   <tr>
-    <td align="center"><sub>File: <a href="./outputs/predictions/baseline/val_batch0_pred.jpg"><code>outputs/predictions/baseline/val_batch0_pred.jpg</code></a></sub></td>
-    <td align="center"><sub>File: <a href="./outputs/predictions/augmented/val_batch0_pred.jpg"><code>outputs/predictions/augmented/val_batch0_pred.jpg</code></a></sub></td>
+    <td align="center"><sub>Baseline YOLOv8s Validation Predictions</sub></td>
+    <td align="center"><sub>Marine-Augmented YOLOv8s Validation Predictions</sub></td>
   </tr>
 </table>
 
@@ -210,23 +210,23 @@ Extracted from **731 European Space Agency Sentinel-2 L2A BOA scenes** covering 
   </tr>
   <tr>
     <td align="center">
-      <a href="./outputs/predictions/raw_detections/det_3_whale_2025_G2L3_idx1_20260310_RGB_conf82.jpg">
-        <img src="outputs/predictions/raw_detections/det_3_whale_2025_G2L3_idx1_20260310_RGB_conf82.jpg" alt="Surfacing Whale 82% Conf" width="100%" />
+      <a href="./docs/images/det_whale_conf82.jpg">
+        <img src="docs/images/det_whale_conf82.jpg" alt="Surfacing Whale 82% Conf" width="100%" />
       </a>
     </td>
     <td align="center">
-      <a href="./outputs/predictions/raw_detections/det_7_whale_G4L0_20220112_RGB_conf76.jpg">
-        <img src="outputs/predictions/raw_detections/det_7_whale_G4L0_20220112_RGB_conf76.jpg" alt="Surfacing Whale 76% Conf" width="100%" />
+      <a href="./docs/images/det_whale_conf76_1.jpg">
+        <img src="docs/images/det_whale_conf76_1.jpg" alt="Surfacing Whale 76% Conf" width="100%" />
       </a>
     </td>
     <td align="center">
-      <a href="./outputs/predictions/raw_detections/det_1_whale_G3L0_20260213_RGB_conf76.jpg">
-        <img src="outputs/predictions/raw_detections/det_1_whale_G3L0_20260213_RGB_conf76.jpg" alt="Surfacing Whale 76% Conf" width="100%" />
+      <a href="./docs/images/det_whale_conf76_2.jpg">
+        <img src="docs/images/det_whale_conf76_2.jpg" alt="Surfacing Whale 76% Conf" width="100%" />
       </a>
     </td>
     <td align="center">
-      <a href="./outputs/predictions/raw_detections/det_1_whale_G5L2_HAMBANTHOTA_20230216_RGB_conf71.jpg">
-        <img src="outputs/predictions/raw_detections/det_1_whale_G5L2_HAMBANTHOTA_20230216_RGB_conf71.jpg" alt="Surfacing Whale 71% Conf" width="100%" />
+      <a href="./docs/images/det_whale_conf71.jpg">
+        <img src="docs/images/det_whale_conf71.jpg" alt="Surfacing Whale 71% Conf" width="100%" />
       </a>
     </td>
   </tr>
@@ -238,27 +238,25 @@ Extracted from **731 European Space Agency Sentinel-2 L2A BOA scenes** covering 
   </tr>
 </table>
 
-*All raw candidate crops are preserved in [`outputs/predictions/raw_detections/`](./outputs/predictions/raw_detections/).*
+*Candidate surfacing crops are saved to `outputs/predictions/raw_detections/` during inference pipeline runs.*
 
 ### 3. Biological Morphometry & False-Positive Elimination Audit
 
 A critical challenge in satellite whale detection is filtering out oceanographic noise. Our automated post-inference morphometric filter audits bounding box geometry against empirical biological constraints of *Balaenoptera musculus brevicauda*:
 
 <p align="center">
-  <a href="./outputs/metrics/detection_audit_charts.png">
-    <img src="outputs/metrics/detection_audit_charts.png" alt="Detection Quality and False-Positive Audit Charts" width="95%" />
+  <a href="./docs/images/detection_audit_charts.png">
+    <img src="docs/images/detection_audit_charts.png" alt="Detection Quality and False-Positive Audit Charts" width="95%" />
   </a>
 </p>
 <p align="center">
-  <em>Figure 1: Detection Quality and False-Positive Morphometric Audit (<a href="./outputs/metrics/detection_audit_charts.png">outputs/metrics/detection_audit_charts.png</a>) — Aspect ratio distributions (2.5:1 to 8.5:1), biological body length bounds (18 m to 33 m), confidence thresholds, and rejected oceanic false positives.</em>
+  <em>Figure 1: Detection Quality and False-Positive Morphometric Audit — Aspect ratio distributions (2.5:1 to 8.5:1), biological body length bounds (18 m to 33 m), confidence thresholds, and rejected oceanic false positives.</em>
 </p>
 
 #### Systematic False-Positive Rejection Rules:
 1. **Whitecap and Wave Crest Rejection:** Breaking wave crests exhibit high spectral reflectivity but lack sustained elongation; rejected via multiscale morphological aspect checks.
 2. **Cloud Rim Reflection Rejection:** Cloud edge artifacts are filtered through spatial clustering and bounding box shape constraints.
 3. **Vessel Wake Discrimination:** Linear vessel wakes exhibit extreme aspect ratios ($> 9:1$), readily distinguished from pygmy blue whale surfacing profiles ($2.5:1$ to $4.5:1$).
-
-*Full audit report: [`outputs/metrics/false_positive_audit.md`](./outputs/metrics/false_positive_audit.md)*
 
 ---
 
@@ -269,12 +267,12 @@ A critical challenge in satellite whale detection is filtering out oceanographic
 Integrating **3,500 AIS vessel trajectories** with **2,572 georeferenced satellite whale detections** reveals a severe spatial conflict within Sri Lanka's existing Traffic Separation Scheme (TSS):
 
 <p align="center">
-  <a href="./outputs/maps/collision_risk_hotspots.png">
-    <img src="outputs/maps/collision_risk_hotspots.png" alt="Collision Risk Hotspots and 15nm TSS Shift Evaluation" width="95%" />
+  <a href="./docs/images/collision_risk_hotspots.png">
+    <img src="docs/images/collision_risk_hotspots.png" alt="Collision Risk Hotspots and 15nm TSS Shift Evaluation" width="95%" />
   </a>
 </p>
 <p align="center">
-  <em>Figure 2: Marine Spatial Planning and Collision Hazard Cartography (<a href="./outputs/maps/collision_risk_hotspots.png">outputs/maps/collision_risk_hotspots.png</a>) — Comparative alignment showing the active commercial shipping corridor directly intersecting blue whale foraging grounds off Dondra Head / Mirissa, alongside the proposed 15 nm southward detour into waters &gt; 3,000m deep.</em>
+  <em>Figure 2: Marine Spatial Planning and Collision Hazard Cartography — Comparative alignment showing the active commercial shipping corridor directly intersecting blue whale foraging grounds off Dondra Head / Mirissa, alongside the proposed 15 nm southward detour into waters &gt; 3,000m deep.</em>
 </p>
 
 ### 2. Multi-Layer Spatial GIS Layer Comparison
@@ -282,12 +280,12 @@ Integrating **3,500 AIS vessel trajectories** with **2,572 georeferenced satelli
 The spatial collision risk kernel synthesizes three distinct geospatial data layers:
 
 <p align="center">
-  <a href="./outputs/maps/spatial_layers_comparison.png">
-    <img src="outputs/maps/spatial_layers_comparison.png" alt="Multi-Layer Spatial GIS Raster Analysis" width="95%" />
+  <a href="./docs/images/spatial_layers_comparison.png">
+    <img src="docs/images/spatial_layers_comparison.png" alt="Multi-Layer Spatial GIS Raster Analysis" width="95%" />
   </a>
 </p>
 <p align="center">
-  <em>Figure 3: Multi-Layer Spatial GIS Analysis (<a href="./outputs/maps/spatial_layers_comparison.png">outputs/maps/spatial_layers_comparison.png</a>) — Layer A: AIS Vessel Traffic Density via 2D Gaussian KDE; Layer B: Georeferenced Whale Surfacing Spatial Density; Layer C: Composite Normalized Collision Hazard Surface $S(x,y)$.</em>
+  <em>Figure 3: Multi-Layer Spatial GIS Analysis — Layer A: AIS Vessel Traffic Density via 2D Gaussian KDE; Layer B: Georeferenced Whale Surfacing Spatial Density; Layer C: Composite Normalized Collision Hazard Surface $S(x,y)$.</em>
 </p>
 
 ### 3. Traffic Separation Scheme (TSS) Policy Audit
@@ -320,24 +318,24 @@ xychart-beta
 
 ## Geospatial Deliverables & Output Artifact Catalog
 
-All operational GIS rasters, vector geometries, model predictions, and audit summaries are organized in the [`outputs/`](./outputs/) directory:
+Operational GIS rasters, vector geometries, model prediction crops, and audit metrics are systematically generated by the platform into the local `outputs/` directory (excluded from version control due to binary dataset size):
 
-| Category | File Path | Format / CRS | Description |
+| Category | Local Artifact Path | Format / CRS | Description |
 | :--- | :--- | :--- | :--- |
-| **Cartographic Maps** | [`outputs/maps/collision_risk_hotspots.png`](./outputs/maps/collision_risk_hotspots.png) | PNG (3600×2100) | High-resolution publication-grade spatial collision risk hotspot map |
-| **Cartographic Maps** | [`outputs/maps/spatial_layers_comparison.png`](./outputs/maps/spatial_layers_comparison.png) | PNG (5400×1650) | Multi-panel GIS raster comparison (Vessel KDE vs. Whale KDE vs. Risk Index) |
-| **GIS Rasters** | [`outputs/maps/collision_risk_index.tif`](./outputs/maps/collision_risk_index.tif) | GeoTIFF (EPSG:4326) | Continuous normalized collision risk surface raster |
-| **GIS Rasters** | [`outputs/maps/vessel_density_kde.tif`](./outputs/maps/vessel_density_kde.tif) | GeoTIFF (EPSG:4326) | 2D Gaussian Kernel Density Estimation vessel traffic raster |
-| **Spatial Vectors** | [`outputs/geojson/whale_detections.geojson`](./outputs/geojson/whale_detections.geojson) | GeoJSON (EPSG:4326) | 2,572 georeferenced whale surfacing point features with morphometrics |
-| **Spatial Vectors** | [`outputs/geojson/collision_risk_zones.geojson`](./outputs/geojson/collision_risk_zones.geojson) | GeoJSON (EPSG:4326) | Classified High / Medium / Low risk polygon geometries |
-| **Geospatial Tabular**| [`outputs/geojson/whale_detections.csv`](./outputs/geojson/whale_detections.csv) | CSV (WGS84) | Lat/Lon, confidence, length, aspect ratio, risk tier, and scene ID |
-| **Model Predictions**| [`outputs/predictions/augmented/val_batch0_pred.jpg`](./outputs/predictions/augmented/val_batch0_pred.jpg) | JPEG (1920×1920) | Marine-augmented YOLOv8s validation predictions under glint/waves |
-| **Model Predictions**| [`outputs/predictions/baseline/val_batch0_pred.jpg`](./outputs/predictions/baseline/val_batch0_pred.jpg) | JPEG (1920×1920) | Baseline model validation predictions |
-| **Detection Chips**  | [`outputs/predictions/raw_detections/`](./outputs/predictions/raw_detections/) | JPEG (High-Res) | 700+ cropped candidate surfacing detections tagged by confidence |
-| **Evaluation Metrics**| [`outputs/metrics/detection_audit_charts.png`](./outputs/metrics/detection_audit_charts.png) | PNG (4200×1500) | Morphometric validation, length & aspect ratio distribution charts |
-| **Evaluation Metrics**| [`outputs/metrics/ablation_study.csv`](./outputs/metrics/ablation_study.csv) | CSV | Quantitative ablation benchmarks across YOLOv8 architectures |
-| **Evaluation Metrics**| [`outputs/metrics/spatial_risk_summary.csv`](./outputs/metrics/spatial_risk_summary.csv) | CSV | TSS collision risk reduction summary statistics |
-| **Audit Documentation**| [`outputs/metrics/false_positive_audit.md`](./outputs/metrics/false_positive_audit.md) | Markdown | Detection quality, false-positive characteristics, and validation audit |
+| **Cartographic Maps** | `outputs/maps/collision_risk_hotspots.png` | PNG (3600×2100) | High-resolution publication-grade spatial collision risk hotspot map *(preview in [`docs/images/`](./docs/images/collision_risk_hotspots.png))* |
+| **Cartographic Maps** | `outputs/maps/spatial_layers_comparison.png` | PNG (5400×1650) | Multi-panel GIS raster comparison (Vessel KDE vs. Whale KDE vs. Risk Index) *(preview in [`docs/images/`](./docs/images/spatial_layers_comparison.png))* |
+| **GIS Rasters** | `outputs/maps/collision_risk_index.tif` | GeoTIFF (EPSG:4326) | Continuous normalized collision risk surface raster |
+| **GIS Rasters** | `outputs/maps/vessel_density_kde.tif` | GeoTIFF (EPSG:4326) | 2D Gaussian Kernel Density Estimation vessel traffic raster |
+| **Spatial Vectors** | `outputs/geojson/whale_detections.geojson` | GeoJSON (EPSG:4326) | 2,572 georeferenced whale surfacing point features with morphometrics |
+| **Spatial Vectors** | `outputs/geojson/collision_risk_zones.geojson` | GeoJSON (EPSG:4326) | Classified High / Medium / Low risk polygon geometries |
+| **Geospatial Tabular**| `outputs/geojson/whale_detections.csv` | CSV (WGS84) | Lat/Lon, confidence, length, aspect ratio, risk tier, and scene ID |
+| **Model Predictions**| `outputs/predictions/augmented/val_batch0_pred.jpg` | JPEG (1920×1920) | Marine-augmented YOLOv8s validation predictions under glint/waves *(preview in [`docs/images/`](./docs/images/val_augmented_pred.jpg))* |
+| **Model Predictions**| `outputs/predictions/baseline/val_batch0_pred.jpg` | JPEG (1920×1920) | Baseline model validation predictions *(preview in [`docs/images/`](./docs/images/val_baseline_pred.jpg))* |
+| **Detection Chips**  | `outputs/predictions/raw_detections/` | JPEG (High-Res) | 700+ cropped candidate surfacing detections tagged by confidence *(sample previews in [`docs/images/`](./docs/images/det_whale_conf82.jpg))* |
+| **Evaluation Metrics**| `outputs/metrics/detection_audit_charts.png` | PNG (4200×1500) | Morphometric validation, length & aspect ratio distribution charts *(preview in [`docs/images/`](./docs/images/detection_audit_charts.png))* |
+| **Evaluation Metrics**| `outputs/metrics/ablation_study.csv` | CSV | Quantitative ablation benchmarks across YOLOv8 architectures |
+| **Evaluation Metrics**| `outputs/metrics/spatial_risk_summary.csv` | CSV | TSS collision risk reduction summary statistics |
+| **Audit Documentation**| `outputs/metrics/false_positive_audit.md` | Markdown | Detection quality, false-positive characteristics, and validation audit |
 
 ---
 
