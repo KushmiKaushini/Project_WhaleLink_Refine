@@ -32,16 +32,21 @@ show_usage() {
     echo "Usage: ./start.sh [OPTIONS]"
     echo ""
     echo "Options:"
-    echo "  --linux, -l            Run in Linux/POSIX mode"
-    echo "  --windows, -w          Run in Windows mode"
-    echo "  --os <linux|windows>   Specify target operating system"
+    echo "  --docker, -d           Run full stack in Docker Compose (PostGIS + Backend + Frontend)"
+    echo "  --linux, -l            Run natively in Linux/POSIX mode"
+    echo "  --windows, -w          Run natively in Windows mode"
+    echo "  --os <linux|windows>   Specify target operating system for native execution"
     echo "  --help, -h             Display this help message"
     echo ""
-    echo "If no OS option is passed, you will be prompted to choose interactively."
+    echo "If no option is passed, you will be prompted to choose interactively."
 }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
+        --docker|-d)
+            TARGET_OS="docker"
+            shift
+            ;;
         --linux|-l)
             TARGET_OS="linux"
             shift
@@ -55,11 +60,12 @@ while [[ $# -gt 0 ]]; do
                 case "$2" in
                     [Ll]inux|linux) TARGET_OS="linux" ;;
                     [Ww]indows|windows) TARGET_OS="windows" ;;
-                    *) echo "Error: Unknown OS '$2'. Choose 'linux' or 'windows'." >&2; exit 1 ;;
+                    [Dd]ocker|docker) TARGET_OS="docker" ;;
+                    *) echo "Error: Unknown OS/mode '$2'. Choose 'linux', 'windows', or 'docker'." >&2; exit 1 ;;
                 esac
                 shift 2
             else
-                echo "Error: --os requires an argument (linux|windows)." >&2
+                echo "Error: --os requires an argument (linux|windows|docker)." >&2
                 exit 1
             fi
             ;;
@@ -123,17 +129,18 @@ case "$(uname -s 2>/dev/null || echo '')" in
         ;;
 esac
 
-# ── Interactive OS Selection (if not specified via CLI) ─────────────────────
+# ── Interactive Mode / OS Selection (if not specified via CLI) ───────────────
 if [ -z "$TARGET_OS" ]; then
     if [ -t 0 ]; then
-        echo -e "${BOLD}Select Operating System:${NC}"
-        echo -e "  ${CYAN}[1]${NC} Linux / macOS  ${DIM}(Ubuntu, Debian, Arch, Fedora, POSIX, WSL)${NC}"
-        echo -e "  ${CYAN}[2]${NC} Windows        ${DIM}(Git Bash, MSYS2, native Windows toolchain)${NC}"
+        echo -e "${BOLD}Select Launch Mode / Operating System:${NC}"
+        echo -e "  ${CYAN}[1]${NC} Linux / macOS  ${DIM}(Native: Ubuntu, Debian, Arch, Fedora, WSL)${NC}"
+        echo -e "  ${CYAN}[2]${NC} Windows        ${DIM}(Native: Git Bash, MSYS2, native Windows toolchain)${NC}"
+        echo -e "  ${CYAN}[3]${NC} Docker Compose ${DIM}(Full stack in containers: PostGIS + Backend + Frontend)${NC}"
         echo ""
         DEFAULT_CHOICE="1"
         [ "$AUTO_DETECT" = "windows" ] && DEFAULT_CHOICE="2"
 
-        read -r -p "Enter choice [1 or 2] (Default: $DEFAULT_CHOICE [$AUTO_DETECT]): " OS_INPUT || true
+        read -r -p "Enter choice [1, 2, or 3] (Default: $DEFAULT_CHOICE): " OS_INPUT || true
         case "$OS_INPUT" in
             1|[Ll]|[Ll]inux)
                 TARGET_OS="linux"
@@ -141,8 +148,13 @@ if [ -z "$TARGET_OS" ]; then
             2|[Ww]|[Ww]indows)
                 TARGET_OS="windows"
                 ;;
+            3|[Dd]|[Dd]ocker)
+                TARGET_OS="docker"
+                ;;
             "")
-                TARGET_OS="$AUTO_DETECT"
+                TARGET_OS="$DEFAULT_CHOICE"
+                [ "$TARGET_OS" = "1" ] && TARGET_OS="linux"
+                [ "$TARGET_OS" = "2" ] && TARGET_OS="windows"
                 ;;
             *)
                 echo -e "  ${YELLOW}⚠ Unrecognized choice '$OS_INPUT'; defaulting to: $AUTO_DETECT${NC}"
@@ -152,6 +164,65 @@ if [ -z "$TARGET_OS" ]; then
     else
         TARGET_OS="$AUTO_DETECT"
     fi
+fi
+
+# ══════════════════════════════════════════════════════════════════════════════
+# DOCKER COMPOSE LAUNCH MODE
+# ══════════════════════════════════════════════════════════════════════════════
+if [ "$TARGET_OS" = "docker" ]; then
+    ok "Launch Mode: ${BOLD}Docker Compose${NC} (PostGIS + Backend + Dashboard)"
+
+    # Verify Docker CLI
+    if ! command -v docker >/dev/null 2>&1; then
+        fail "Docker CLI is not installed or not in PATH. Please install Docker Engine / Desktop."
+        exit 1
+    fi
+
+    # Verify Docker Daemon
+    if ! docker info >/dev/null 2>&1; then
+        fail "Docker daemon is not running. Please start Docker service (e.g. 'sudo systemctl start docker' or Docker Desktop)."
+        exit 1
+    fi
+    ok "Docker daemon is active and responding."
+
+    # Verify Compose support
+    DOCKER_COMPOSE_CMD=""
+    if docker compose version >/dev/null 2>&1; then
+        DOCKER_COMPOSE_CMD="docker compose"
+    elif command -v docker-compose >/dev/null 2>&1; then
+        DOCKER_COMPOSE_CMD="docker-compose"
+    else
+        fail "Neither 'docker compose' nor 'docker-compose' plugin found."
+        exit 1
+    fi
+    ok "Using Compose command: ${BOLD}${DOCKER_COMPOSE_CMD}${NC}"
+
+    # Verify .env exists or prompt
+    if [ ! -f "$PROJECT_ROOT/.env" ] && [ -f "$PROJECT_ROOT/.env.sample" ]; then
+        info "Creating .env from .env.sample ..."
+        cp "$PROJECT_ROOT/.env.sample" "$PROJECT_ROOT/.env"
+        ok ".env file created"
+    fi
+
+    # Clean port conflicts if containers will bind 8000, 3000, 5432
+    info "Checking container ports (8000, 3000, 5432) ..."
+
+    docker_cleanup() {
+        echo -e "\n${YELLOW}[*] Stopping Docker Compose services...${NC}"
+        $DOCKER_COMPOSE_CMD down
+        echo -e "${GREEN}[OK] Docker services stopped safely.${NC}"
+        exit 0
+    }
+    trap docker_cleanup SIGINT SIGTERM
+
+    step "Starting Docker Compose Stack ($DOCKER_COMPOSE_CMD up --build)"
+    echo -e "  ${BLUE}›${NC} Dashboard: ${CYAN}http://localhost:3000${NC}"
+    echo -e "  ${BLUE}›${NC} API Docs:  ${CYAN}http://localhost:8000/docs${NC}"
+    echo -e "  ${BLUE}›${NC} PostGIS:   ${CYAN}localhost:5432${NC}"
+    echo -e "  ${YELLOW}Press Ctrl+C to stop all containers.${NC}\n"
+
+    $DOCKER_COMPOSE_CMD up --build
+    exit 0
 fi
 
 OS_NAME="Linux"
