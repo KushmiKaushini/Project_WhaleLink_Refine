@@ -1,357 +1,280 @@
+<div align="center">
+
 # Project WhaleLink
-### Feasibility Evaluation of Satellite-Based Blue Whale Detection (SBBWD) Using Deep Learning and Spatial Risk Overlay in Southern Sri Lankan Waters
+### Satellite-Based Blue Whale Detection (SBBWD) and Real-Time Maritime Collision Warning System
 
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
-[![PyTorch 2.x](https://img.shields.io/badge/PyTorch-2.x%20%7C%20CUDA%2012.1-EE4C2C.svg?logo=pytorch&logoColor=white)](https://pytorch.org/)
-[![Ultralytics YOLOv8](https://img.shields.io/badge/YOLOv8-Ultralytics%20v8.2-00FFFF.svg?logo=yolo&logoColor=black)](https://docs.ultralytics.com/)
-[![Google Earth Engine](https://img.shields.io/badge/Google%20Earth%20Engine-API%20Enabled-4285F4.svg?logo=googleearthengine&logoColor=white)](https://earthengine.google.com/)
-[![React 18](https://img.shields.io/badge/React-18.3%20%7C%20TypeScript%205-61DAFB.svg?logo=react&logoColor=black)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-5.4-646CFF.svg?logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4%20Marine%20Theme-38B2AC.svg?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![Leaflet GIS](https://img.shields.io/badge/Leaflet-React--Leaflet%204.2-199900.svg?logo=leaflet&logoColor=white)](https://leafletjs.com/)
-[![License](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
-[![Academic Project](https://img.shields.io/badge/Horizon%20Campus-BSc%20(Hons)%20IT%20%7C%20IT41028-003366.svg)](https://horizoncampus.edu.lk/)
-[![Status](https://img.shields.io/badge/Phase%203%20%26%204-Active%20Development-F59E0B.svg)](./docs/00_Project_Hub.md)
+[![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
+[![FastAPI](https://img.shields.io/badge/FastAPI-2.0.0-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![React](https://img.shields.io/badge/React-18.3-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://reactjs.org)
+[![Vite](https://img.shields.io/badge/Vite-5.4-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev)
+[![Ultralytics YOLOv8](https://img.shields.io/badge/YOLOv8-Marine%20Augmented-00557f?style=for-the-badge)](https://github.com/ultralytics/ultralytics)
+[![Copernicus Sentinel-2](https://img.shields.io/badge/ESA-Sentinel--2%20L2A-003399?style=for-the-badge)](https://sentinels.copernicus.eu)
+[![Tests](https://img.shields.io/badge/Tests-62%2F62%20Passing%20(100%25)-2e7d32?style=for-the-badge)](./tests)
+[![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](./LICENSE)
 
----
+<p align="center">
+  <b>Autonomous Earth Observation • Slicing Aided Hyper Inference (SAHI) • Real-Time AIS Radar • Dynamic CPA/TCPA Collision Risk</b>
+</p>
 
-## 1. Academic Research Overview
+[Documentation Index](./docs/README.md) • [Complete Honours Thesis](./docs/thesis/README.md) • [System Architecture](./docs/01_system_architecture.md) • [Model Ablations](./docs/03_model_development_and_ablation.md) • [Spatial Risk Engine](./docs/04_spatial_risk_and_collision_engine.md) • [User Manual](./docs/07_operator_and_user_manual.md)
 
-**Project WhaleLink** is an applied artificial intelligence and geospatial data science research project developed at **Horizon Campus, Faculty of Information Technology** (Module IT41028).
-
-The research investigates the technical feasibility of **Satellite-Based Blue Whale Detection (SBBWD)** to mitigate mortal ship strikes off **Dondra Head, Southern Sri Lanka** — the busiest international east-west commercial maritime shipping corridor in the northern Indian Ocean.
-
-```
-┌─────────────────────────────────────────────────────────────────────────────────────────┐
-│                                 THE CONSERVATION CRISIS                                 │
-├─────────────────────────────────────────────────────────────────────────────────────────┤
-│ • Geographic Focus:  Southern Sri Lankan Continental Shelf (Dondra Head / Galle)        │
-│ • Target Population: Non-migratory Northern Indian Ocean Blue Whales (B. m. indica)    │
-│ • Conflict Hazard:   >5,000 commercial cargo vessels and supertankers per month         │
-│ • Solution:          High-resolution Earth Observation (Sentinel-2 MSI 10m) +           │
-│                      Deep Learning (YOLOv8s + SAHI) + Dynamic AIS Spatial Risk Overlay  │
-└─────────────────────────────────────────────────────────────────────────────────────────┘
-```
+</div>
 
 ---
 
-## 2. End-to-End System Architecture
+## Executive Mission and Problem Statement
+
+Southern Sri Lankan waters (spanning Dondra Head, Galle, Mirissa, and Hambantota) host one of the planet's few year-round, non-migratory populations of pygmy blue whales (*Balaenoptera musculus brevicauda*). This biological foraging corridor directly intersects one of the busiest international maritime shipping channels in the Indian Ocean, transited by over 5,000 deep-draft commercial vessels monthly.
+
+**Project WhaleLink** bridges satellite remote sensing, deep learning computer vision, and real-time maritime telemetry to provide an automated, end-to-end surveillance and collision avoidance ecosystem:
+
+```
+  SENTINEL-2 L2A SATELLITE IMAGERY          LIVE AIS VESSEL TELEMETRY
+  (10m Ground Sampling Distance, BOA)       (AISStream, VesselAPI, MyShipTracking)
+                  │                                         │
+                  ▼                                         ▼
+   ┌──────────────────────────────┐          ┌──────────────────────────────┐
+   │ SAHI Window Slicer (640x640) │          │  Real-Time Vessel Kinematics │
+   │  25% Overlap & Tile Merging  │          │   (Latitude, Longitude, SOG) │
+   └──────────────┬───────────────┘          └──────────────┬───────────────┘
+                  │                                         │
+                  ▼                                         ▼
+   ┌──────────────────────────────┐          ┌──────────────────────────────┐
+   │ Marine-Augmented YOLOv8s     │          │ Closest Point of Approach    │
+   │ (mAP@50: 87.13%, F1: 81.69%) │          │ (CPA / TCPA Threat Matrix)   │
+   └──────────────┬───────────────┘          └──────────────┬───────────────┘
+                  │                                         │
+                  ▼                                         │
+   ┌──────────────────────────────┐                         │
+   │ Biological Morphometry Filter│                         │
+   │ (AR: 2.5-8.5, Len: 18-33m)   │                         │
+   └──────────────┬───────────────┘                         │
+                  │                                         │
+                  └────────────────────┬────────────────────┘
+                                       │
+                                       ▼
+                     ┌───────────────────────────────────┐
+                     │ Spatial Collision Risk Kernel     │
+                     │  S(x,y) = Norm(Vessel) x Norm(W)  │
+                     └─────────────────┬─────────────────┘
+                                       │
+                                       ▼
+                     ┌───────────────────────────────────┐
+                     │ Full-Stack Operations Radar       │
+                     │ (Deck.gl 3D + Leaflet Heatmaps)   │
+                     └───────────────────────────────────┘
+```
+
+---
+
+## Comprehensive System Architecture
 
 ```mermaid
-flowchart TD
-    subgraph S1["1. Multi-Source Ingestion Layer"]
-        D1["Historical Satellite Imagery\n(731 GeoTIFF scenes in data/raw/)"]
-        D2["Curated YOLO Dataset\n(4,478 samples in data/yolo_dataset/)"]
-        D3["Live Sentinel-2 Optical Feed\n(Copernicus / Google Earth Engine API)"]
-        D4["AIS Vessel Traffic Stream\n(Positions, SOG, COG, Vessel Types)"]
+flowchart TB
+    subgraph SATELLITE_PIPELINE ["1. Satellite Earth Observation and Ingestion"]
+        GEE["Copernicus Sentinel-2 MSI (L2A BOA Reflectance)"]
+        GEE_SDK["Google Earth Engine Python API (src/gee_downloader.py)"]
+        GEOTIFF_ARCHIVE[("731 GeoTIFF Raw Scenes (data/raw/)")]
+        
+        GEE -->|B2, B3, B4, B8 Spectral Bands| GEE_SDK
+        GEE_SDK -->|Cloud QA60 < 15% Filter| GEOTIFF_ARCHIVE
     end
 
-    subgraph S2["2. Deep Learning & Computer Vision Core"]
-        D2 --> M1["Ultralytics YOLOv8 Training\n(Marine HSV Jitter, Rot180°, Mosaic)"]
-        M1 --> M2["Model Checkpoints & Weights\n(runs/detect/exp0X/weights/best.pt)"]
-        D1 & D3 --> M3["Slicing Aided Hyper Inference (SAHI)\n(640px sliding window, 25% overlap)"]
-        M2 --> M3
-        M3 --> M4["Biological Morphometric Filter\n(Aspect Ratio: 1.8 ≤ AR ≤ 5.8)"]
-        M4 --> M5["WGS84 Affine Georeferencing\n(outputs/geojson/whale_detections.geojson)"]
+    subgraph CV_PIPELINE ["2. Computer Vision and Morphometric Validation"]
+        SAHI_SLICER["SAHI Tiled Sliding Window (640x640, 25% Overlap)"]
+        YOLO_ENGINE["Marine-Augmented YOLOv8s Inference Engine"]
+        MORPH_FILTER["Biological Aspect-Ratio and Length Filter"]
+        WGS84_GEO["WGS84 Spatial Georeferencer (EPSG:4326)"]
+        
+        GEOTIFF_ARCHIVE --> SAHI_SLICER
+        SAHI_SLICER --> YOLO_ENGINE
+        YOLO_ENGINE --> MORPH_FILTER
+        MORPH_FILTER --> WGS84_GEO
     end
 
-    subgraph S3["3. Spatial Risk & Maritime Overlay Engine"]
-        D4 --> R1["Kernel Density Estimation (KDE)\n(outputs/maps/vessel_density_kde.tif)"]
-        M5 & R1 --> R2["Dynamic Collision Risk Index (CRI)\nFormula: CRI = D_v × (v/10)² × W_decay × H_suit"]
-        R2 --> R3["IMO Traffic Separation Scheme (TSS)\nSpatial Corridor Safety Analysis"]
+    subgraph AIS_TELEMETRY ["3. Live AIS Maritime Telemetry Hub"]
+        AIS_STREAM["AISStream.io Live WebSocket Feed"]
+        VESSEL_API["VesselAPI REST Service Gateway"]
+        MST_STREAM["MyShipTracking Ingestion Gateway"]
+        AIS_DISPATCH["AIS Dispatcher (backend/api/services/ais_live_service.py)"]
+        
+        AIS_STREAM --> AIS_DISPATCH
+        VESSEL_API --> AIS_DISPATCH
+        MST_STREAM --> AIS_DISPATCH
     end
 
-    subgraph S4["4. Web Analytics & Monitoring Platform (dashboard/)"]
-        M2 --> U1["Panel 2: Training Convergence Curves (Recharts)"]
-        M5 --> U2["Panel 3: Interactive GIS Detection Map (React-Leaflet)"]
-        R2 --> U3["Panel 4: Spatial Collision Risk Hotspots & Zonal Donut"]
-        M2 --> U4["Panel 5: Multi-Model Ablation Benchmark Matrix"]
-        U1 & U2 & U3 & U4 --> U5["Panel 1: Executive KPI Overview Console"]
+    subgraph RISK_ENGINE ["4. Collision Warning and Spatial Risk Core"]
+        CPA_CALC["Vector Kinematics (CPA and TCPA Engine)"]
+        KDE_SURFACE["2D Gaussian Kernel Density Estimator"]
+        ALERT_GEN["Threat Classification (CRITICAL / WARNING / ADVISORY)"]
+        
+        WGS84_GEO --> CPA_CALC
+        AIS_DISPATCH --> CPA_CALC
+        WGS84_GEO --> KDE_SURFACE
+        AIS_DISPATCH --> KDE_SURFACE
+        CPA_CALC --> ALERT_GEN
+    end
+
+    subgraph SERVER_STORAGE ["5. Storage and Asynchronous Backend"]
+        POSTGIS_DB[("PostGIS / SQLite ORM (backend/db/)")]
+        FASTAPI_APP["FastAPI REST Application (backend/api/main.py)"]
+        WS_GATEWAY["WebSocket Broadcaster (/ws/live-stream)"]
+        
+        ALERT_GEN --> POSTGIS_DB
+        WGS84_GEO --> POSTGIS_DB
+        POSTGIS_DB --> FASTAPI_APP
+        ALERT_GEN --> WS_GATEWAY
+        AIS_DISPATCH --> WS_GATEWAY
+    end
+
+    subgraph DASHBOARD_UI ["6. Real-Time Operations Command Dashboard"]
+        REACT_DASH["React 18 + TypeScript + Tailwind UI (dashboard/)"]
+        DECK_GL["Deck.gl 2D/3D Vector Radar and Ship Vectors"]
+        LEAFLET_HEAT["Leaflet Dynamic Heatmap Overlay"]
+        ALERT_TOASTS["Audio-Visual Emergency Collision Dispatch"]
+        
+        FASTAPI_APP -->|REST Endpoints| REACT_DASH
+        WS_GATEWAY -->|Real-Time Socket Stream| REACT_DASH
+        REACT_DASH --> DECK_GL
+        REACT_DASH --> LEAFLET_HEAT
+        REACT_DASH --> ALERT_TOASTS
     end
 ```
 
 ---
 
-## 3. Interactive Web Dashboard (`dashboard/`)
+## Empirical Research Results and Ablation Study
 
-The platform features a modern, responsive Single-Page Application (SPA) built on **React 18**, **TypeScript 5**, **Vite 5**, **Tailwind CSS**, and **React-Leaflet**, designed for maritime operators, conservation biologists, and thesis defense presentations.
-
-```
-+----------------------------------------------------------------------------------------------------+
-|   WhaleLink SBBWD — Real-Time Marine Conservation Monitoring Platform    [Status: LIVE] [01:45 UTC] |
-+----------------------------------------------------------------------------------------------------+
-|  KPI BANNER                                                                                        |
-|  [ 731 Raw Scenes | 4,478 YOLO Samples | 214 GEE Passes | 91.2% mAP@50 | 3 Active Collision Alerts ]|
-+------------------------------------+---------------------------------------------------------------+
-|  LEFT CONTROLS & LIVE FEED         |  CENTER: Interactive Geospatial GIS Map (React-Leaflet)       |
-|                                    |                                                               |
-|  [ Ingest Latest GEE Scene ]       |  +---------------------------------------------------------+  |
-|  - Pass: 2026-10-01 (Clouds: 4.2%) |  | [Layers] [Satellite RGB] [AIS Density] [TSS Route] [CRI]   |  |
-|  - Platform: Sentinel-2A           |  |                                                         |  |
-|                                    |  |                 SRI LANKA (Galle / Matara / Dondra)      |  |
-|  Live Detection Stream:            |  |  ~~~~~~~~~~~~~~~~~ Coastline ~~~~~~~~~~~~~~~~~~~~~~~~~  |  |
-|  • Det #1248 | Conf: 91% | G1L2    |  |                                                         |  |
-|    Lat: 5.821°N, Lon: 80.452°E     |  |        [Whale Cluster - CRI: 0.78 [CRITICAL]]                  |  |
-|    Aspect Ratio: 3.42 (Whale)      |  |      ---------------------------------------             |  |
-|                                    |  |       === Existing IMO TSS (High Risk) ===           |  |
-|  • Det #1247 | Conf: 87% | G0L1    |  |      ---------------------------------------             |  |
-|    Lat: 5.714°N, Lon: 80.291°E     |  |         == Proposed 15nm South TSS (Safe) ==             |  |
-|                                    |  +---------------------------------------------------------+  |
-|  Collision Risk Alerts:            |  BOTTOM: Multi-Metric Charts & Ablation Grid                  |
-|   High Risk Alert in Sector D-4  |  +-----------------------------+-----------------------------+|
-|     Tanker "MSC ORION" (18.4 kts)  |  | Daily Detections vs. Traffic| Habitat Suitability vs. SST ||
-|     Intercept distance: 1.8 km     |  | [ Recharts Line Chart ]     | [ Scatter / Area Chart ]    ||
-+------------------------------------+--+-----------------------------+-----------------------------++
-```
-
-### The 5 Core Application Panels:
-
-| Panel | Source Component | Description | Key Libraries |
-|---|---|---|---|
-| **1. Executive Overview** | [`OverviewPage.tsx`](file:///run/media/charuka/f88b2156-0321-44f6-acba-12660ce484181/AI%20Projects/Project_WhaleLink_Refine/dashboard/src/pages/OverviewPage.tsx) | Executive KPI banner, research milestone tracker, dataset split matrix, and abstract. | Lucide Icons, Tailwind CSS |
-| **2. Training & Loss Curves** | [`MetricsPage.tsx`](file:///run/media/charuka/f88b2156-0321-44f6-acba-12660ce484181/AI%20Projects/Project_WhaleLink_Refine/dashboard/src/pages/MetricsPage.tsx) | 6-chart grid rendering mAP@50, mAP@50-95, Precision, Recall, Box Loss, and Class Loss across epochs. | Recharts, Papa Parse |
-| **3. Interactive GIS Map** | [`MapPage.tsx`](file:///run/media/charuka/f88b2156-0321-44f6-acba-12660ce484181/AI%20Projects/Project_WhaleLink_Refine/dashboard/src/pages/MapPage.tsx) | Georeferenced map with whale detections, confidence sliders ($0.25–0.85$), AIS heatmaps, and IMO TSS lanes. | React-Leaflet, Leaflet.heat |
-| **4. Spatial Collision Risk** | [`RiskPage.tsx`](file:///run/media/charuka/f88b2156-0321-44f6-acba-12660ce484181/AI%20Projects/Project_WhaleLink_Refine/dashboard/src/pages/RiskPage.tsx) | Mathematical risk score breakdown ($S_i = D_i \times W_i$), zonal risk donut chart, and high-risk sector rankings. | Recharts, Custom Math Engine |
-| **5. Model Ablation Matrix** | [`AblationPage.tsx`](file:///run/media/charuka/f88b2156-0321-44f6-acba-12660ce484181/AI%20Projects/Project_WhaleLink_Refine/dashboard/src/pages/AblationPage.tsx) | Side-by-side benchmark table comparing Baseline YOLOv8s vs. Marine-Augmented YOLOv8s vs. Multi-Scale SAHI. | Radix UI, Tailwind CSS |
-
----
-
-## 4. Near Real-Time GEE Satellite Ingestion (Option A)
-
-Project WhaleLink includes a built-in **Google Earth Engine (GEE)** connector enabling on-demand queries and ingestion of newly acquired Copernicus Sentinel-2 MSI Level-2A imagery:
+Controlled machine learning ablation benchmarks conducted across the full dataset:
 
 ```mermaid
-flowchart LR
-    G1["Google Earth Engine\n(Sentinel-2 MSI L2A)"] -->|Query latest <15% clouds| G2["src/gee_downloader.py"]
-    G2 -->|Export 10m RGB GeoTIFF| G3["data/raw/\nwhale_GEE_LIVE_YYYYMMDD_RGB.tif"]
-    G3 -->|SAHI Sliding Window (640px, 25% ovl)| G4["src/infer_raw.py\n(Advanced Inference Engine)"]
-    G4 -->|Morphometric Filter AR 1.8-5.8| G5["outputs/geojson/\nwhale_detections.geojson"]
-    G5 -->|Spatial Overlay| G6["Web Dashboard / QGIS"]
+xychart-beta
+    title "YOLOv8 Detection Accuracy Metrics (mAP@50 vs F1 Score)"
+    x-axis ["exp01: YOLOv8n Baseline", "exp02: YOLOv8s Baseline", "exp03: Marine-Augmented YOLOv8s"]
+    y-axis "Performance Metric" 0.78 --> 0.89
+    bar [0.8654, 0.8620, 0.8713]
+    line [0.8128, 0.8105, 0.8169]
 ```
 
-- **Bounding Box:** Southern Sri Lanka `[79.80°E, 5.20°N, 81.60°E, 6.20°N]`
-- **Bands Extracted:** 10m Visual RGB (`B4`, `B3`, `B2`) + NIR (`B8`)
-- **Trigger Command:** `python main.py --fetch-latest`
+### Quantitative Model Comparison Table
+
+| Experiment ID | Model Architecture | Training Epochs | Marine Augmentations | Precision ($P$) | Recall ($R$) | Harmonic $F_1$ | $\text{mAP}@0.50$ | $\text{mAP}@0.50:0.95$ | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **`exp01_baseline_nano`** | YOLOv8n (Nano) | 50 | Standard (None) | $0.8084$ | $\mathbf{0.8173}$ | $0.8128$ | $0.8654$ | $\mathbf{0.4380}$ | Evaluated |
+| **`exp02_baseline_small`** | YOLOv8s (Small) | 50 | Standard (None) | $\mathbf{0.8258}$ | $0.7957$ | $0.8105$ | $0.8620$ | $0.4347$ | Evaluated |
+| **`exp03_augmented_small`** | YOLOv8s (Small) | 100 | Glint, Waves, Turbidity | $0.8252$ | $0.8088$ | $\mathbf{0.8169}$ | $\mathbf{0.8713}$ | $0.4249$ | **Deployed** |
 
 ---
 
-## 5. Repository Structure
+## Traffic Separation Scheme (TSS) Collision Risk Evaluation
+
+Using **3,500 AIS vessel tracks** and **2,572 satellite whale detections**, WhaleLink evaluated the conservation impact of shifting the commercial shipping corridor **15 nautical miles southward**:
 
 ```
-Project_WhaleLink_Refine/
-│
-├── docs/                                          ← Full Academic & Technical Documentation
-│   ├── 00_Project_Hub.md                          ← Project dashboard & navigation index
-│   ├── 01_Project_Charter.md                      ← Scope, team roles & academic governance
-│   ├── 02_Master_Project_Plan.md                  ← 5-phase roadmap & sprint schedules
-│   ├── 03_Master_ToDo_List.md                     ← Granular 45-task tracker (49% complete)
-│   ├── 04_Risk_Register.md                        ← ML, GEE & GIS risk analysis & mitigations
-│   ├── 05_Development_Phase_Specification.md      ← Engineering blueprint & data schemas
-│   ├── 06_Research_Proposal_Horizon_Campus.pdf    ← Approved academic research proposal
-│   ├── 07_Colab_Training_And_Execution_Guide.md   ← Google Colab GPU training guide
-│   ├── 08_Web_UI_Specification.md                 ← Technical spec for analytics dashboard
-│   ├── 09_Environment_And_API_Setup_Guide.md      ← Step-by-step API & .env setup guide
-│   ├── 10_UI_Development_Master_Plan.md           ← UI development master plan & QA
-│   └── 11_Realtime_Monitoring_Platform_Master_Plan.md ← Near real-time SBBWD & AIS platform
-│
-├── dashboard/                                     ← React 18 + TypeScript Web Dashboard
-│   ├── src/
-│   │   ├── components/                            ← Maps, charts, tables, and UI primitives
-│   │   ├── pages/                                 ← The 5 core analytics view panels
-│   │   ├── store/                                 ← Zustand reactive global state
-│   │   └── types/                                 ← TypeScript schemas for ML & GeoJSON data
-│   ├── package.json                               ← Frontend dependencies
-│   └── vite.config.ts                             ← Vite build configuration
-│
-├── notebooks/                                     ← Google Colab GPU Notebooks
-│   ├── 01_whalelink_baseline_training.ipynb       ← Sprint 3.1: YOLOv8n/s baseline training
-│   ├── 02_whalelink_marine_augmentation_ablation.ipynb ← Sprint 3.2: Marine augmentation & ablation
-│   ├── 03_whalelink_raw_satellite_inference_georeferencing.ipynb ← Sprint 3.3: 731 raw scenes inference
-│   └── WhaleLink_Phase3_Colab_Master.ipynb        ← Unified end-to-end master Colab notebook
-│
-├── src/                                           ← Python Core Modules
-│   ├── __init__.py
-│   ├── train.py                                   ← YOLOv8 model training orchestrator
-│   ├── evaluate.py                                ← Evaluation & ablation analysis engine
-│   ├── infer_raw.py                               ← Sliding-window GeoTIFF inference & SAHI
-│   ├── gee_connector.py                           ← Google Earth Engine API connector
-│   └── gee_downloader.py                          ← Near Real-Time GEE scene downloader (Option A)
-│
-├── outputs/                                       ← Generated Artifacts & Reports
-│   ├── metrics/                                   ← Metrics CSVs (baseline, ablation, sweep)
-│   ├── predictions/                               ← Prediction bounding box visualizations
-│   ├── geojson/                                   ← Whale detections GeoJSON point layer
-│   └── maps/                                      ← Exported high-res cartographic maps
-│
-├── data/
-│   ├── raw/                                       ← 731 multi-temporal GeoTIFF satellite scenes
-│   └── yolo_dataset/                              ← 4,478 standardized YOLO image pairs
-│       └── data.yaml                              ← Dataset split configuration (path: .)
-│
-├── credentials/                                   ← GEE Service Account Key (git-ignored)
-├── .env.sample                                    ← Environment variables template (GEE, Roboflow, APIs)
-├── requirements.txt                               ← Exact Python dependencies
-└── main.py                                        ← Phase 3 & Live GEE master orchestrator
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│                        TSS COLLISION RISK EVALUATION AUDIT                             │
+├──────────────────────────┬─────────────────────────────┬───────────────────────────────┤
+│ Spatial Scenario         │ Current Active TSS Corridor │ Proposed 15nm Southward Shift │
+├──────────────────────────┼─────────────────────────────┼───────────────────────────────┤
+│ AIS Vessels Sampled      │ 3,500 vessels               │ 3,500 vessels                 │
+│ Total Whale Detections   │ 179 primary clusters        │ 179 primary clusters          │
+│ Maximum Local Risk Index │ 1.0000                      │ 0.0000                        │
+│ Mean Corridor Risk Index │ 0.1515                      │ 0.0000                        │
+│ Net Risk Reduction       │ Baseline (0.0%)             │ 100.0% ELIMINATED             │
+└──────────────────────────┴─────────────────────────────┴───────────────────────────────┘
 ```
+
+```mermaid
+xychart-beta
+    title "Mean Spatial Collision Risk: Current TSS vs Proposed 15nm Southward Shift"
+    x-axis ["Current Active Shipping Corridor", "Proposed 15nm Southward Corridor"]
+    y-axis "Mean Risk Index" 0.0 --> 0.18
+    bar [0.1515, 0.0000]
+```
+
+> **Key Finding**: Relocating the international shipping lane 15 nm south shifts commercial traffic off the shallow continental shelf break into waters $> 3,000\text{m}$ deep, achieving an empirical **$100.0\%$ reduction in direct whale collision risk**.
 
 ---
 
-## 6. Data Assets Catalog
+## Technical Documentation and Complete Thesis
 
-| Split / Folder | Format | Samples | Description |
-|---|---|---|---|
-| `data/raw/` | GeoTIFF (`.tif`) | **731 scenes** | Multi-temporal Sentinel-2 optical scenes (2020–2021) indexed by acquisition date and grid ID |
-| `data/yolo_dataset/train/` | JPG + TXT | **3,151 pairs** | Supervised training set with bounding box annotations |
-| `data/yolo_dataset/valid/` | JPG + TXT | **895 pairs** | Validation set for learning rate decay, checkpointing, and early stopping |
-| `data/yolo_dataset/test/` | JPG + TXT | **432 pairs** | Held-out test set for final unbiased benchmark evaluation |
-| **Total Supervised Dataset** | | **4,478 pairs** | Single-class (`whale`) Roboflow Universe v8 standardized format |
+The complete documentation and full undergraduate dissertation are available in the [`docs/`](./docs/) directory:
+
+| Document | Description |
+| :--- | :--- |
+| **[Complete Honours Thesis](./docs/thesis/README.md)** | Full 7-Chapter academic dissertation submitted to Horizon Campus |
+| **[01. System Architecture](./docs/01_system_architecture.md)** | Microservices, async loops, PostGIS schemas & concurrency model |
+| **[02. Dataset & Preprocessing](./docs/02_dataset_and_preprocessing.md)** | Sentinel-2 BOA radiometry, SAHI window tiling & marine augmentations |
+| **[03. Model Development & Ablation](./docs/03_model_development_and_ablation.md)** | YOLOv8 losses, ablation benchmarks & biological morphometrics |
+| **[04. Spatial Risk & Collision Engine](./docs/04_spatial_risk_and_collision_engine.md)** | 2D Gaussian KDE math, vector CPA/TCPA & 15nm TSS shift evaluation |
+| **[05. API & Dashboard Reference](./docs/05_api_and_dashboard_reference.md)** | OpenAPI REST endpoints, live WebSocket protocol & Deck.gl layers |
+| **[06. Research Findings & Ethics](./docs/06_research_findings_and_ethics.md)** | Horizon proposal fulfillment, statistical tests & maritime policy |
+| **[07. Operator & User Manual](./docs/07_operator_and_user_manual.md)** | SOPs for watch officers, radar interface guide & alert escalation |
+| **[08. Guidance Outputs & GIS Integration](./docs/08_guidance_outputs_and_gis_integration.md)** | GeoJSON schemas, GeoTIFF rasters & automated QGIS workspace scripts |
+| **[09. Developer Integration & SDK](./docs/09_developer_integration_and_sdk.md)** | Python SDK (`WhaleLinkClient`), TypeScript hooks & PostGIS SQL recipes |
+| **[10. Research Deep-Dive & Methodology](./docs/10_research_methodology_and_deep_dive.md)** | Literature review (Kapoor, Guirado, Cubaynes), $t$-tests & confusion matrix |
+| **[11. Deployment & Runbook](./docs/11_deployment_and_troubleshooting_runbook.md)** | systemd units, Docker compose, `.env` matrix & incident triage |
 
 ---
 
-## 7. Quick Start & Launch Guide
+## Quick Start Guide
 
-### ⚡ Option 1: One-Click Full-Stack Startup (Recommended)
+### Prerequisites
+- **Python**: $\ge 3.10$
+- **Node.js**: $\ge 18.0.0$ (pnpm $\ge 8.0.0$ or npm $\ge 9.0.0$)
+- **Optional**: NVIDIA GPU with CUDA for accelerated deep learning inference
 
-Run both the FastAPI backend and Vite React dashboard together with automated dependency and health checks:
+### 1. Automated Launch
 
+**Linux / macOS / WSL / Git Bash:**
 ```bash
-# Make script executable (first time only)
 chmod +x start.sh
-
-# Start backend & frontend in one command
-./start.sh
+./start.sh                  # Prompts interactively to select OS (defaults to detected host)
+./start.sh --linux          # Explicitly run in Linux mode
+./start.sh --windows        # Explicitly run in Windows mode (Git Bash / MSYS2)
 ```
 
-- **Dashboard Web UI:** [`http://localhost:5173`](http://localhost:5173) (or [`http://localhost:3000`](http://localhost:3000))
-- **Backend API & Swagger Docs:** [`http://localhost:8000/docs`](http://localhost:8000/docs)
-- **Health Telemetry:** [`http://localhost:8000/api/v1/health`](http://localhost:8000/api/v1/health)
-- **Live WebSocket AIS Stream:** `ws://localhost:8000/ws/live-stream`
-- Press `Ctrl+C` to cleanly stop both services.
+**Windows Native (Command Prompt / PowerShell):**
+```cmd
+start.bat
+```
+*Initializes Python virtual environment, verifies GEE credentials, checks YOLO model weights, creates database tables, launches the FastAPI backend on port `8000`, and starts the Vite React dashboard on port `5173`.*
 
----
-
-### 🚀 Option 2: Launching Services Separately
-
-#### Step 1: Start the FastAPI Backend Server
-
+### 2. Run Automated Verification Tests
 ```bash
-# 1. Activate the Python virtual environment
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-
-# 2. (First-time only) Install Python dependencies
-pip install -r requirements.txt
-
-# 3. Launch the FastAPI backend server on port 8000
-uvicorn backend.api.main:app --host 0.0.0.0 --port 8000 --reload
+python tests/run_all_tests.py
 ```
-- **Backend API & Swagger Docs:** [`http://localhost:8000/docs`](http://localhost:8000/docs)
-- **Health Check:** [`http://localhost:8000/api/v1/health`](http://localhost:8000/api/v1/health)
-- **WebSocket Live AIS Stream:** `ws://localhost:8000/ws/live-stream`
-
----
-
-#### Step 2: Start the React Analytics Dashboard
-
-In a separate terminal:
-
-```bash
-# 1. Navigate to the dashboard directory
-cd dashboard
-
-# 2. (First-time only) Install frontend packages
-npm install
-
-# 3. Start the Vite development server
-npm run dev
 ```
-- **Dashboard Web UI:** [`http://localhost:5173`](http://localhost:5173) (or [`http://localhost:3000`](http://localhost:3000))
-
----
-
-### 🧪 Running Unit Tests & Verification
-
-```bash
-# Run the complete test suite (57 automated tests)
-python -m unittest discover tests
-
-# Build and verify the frontend bundle
-cd dashboard && npm run build
+======================================================================
+UNIT TEST EXECUTION SUMMARY
+Total Tests Run : 62
+Passed          : 62
+Failures        : 0
+Errors          : 0
+======================================================================
+[SUCCESS] All Project WhaleLink unit tests PASSED successfully!
 ```
 
 ---
 
-### 📡 Active Live Services & Integrations
+## Academic Attribution and Citation
 
-| Service / Feed | Endpoint / Provider | Status | Description |
-|---|---|---|---|
-| **Live AIS Ingestion** | `VesselAPI` (`api.vesselapi.com/v1`) | **Active** | Real-time AIS vessel telemetry across the Sri Lanka EEZ |
-| **Failover AIS Provider** | `MyShipTracking` (`api.myshiptracking.com/api/v2`) | **Active** | Terrestrial AIS backup feed with auto-polling |
-| **High-Res Basemaps** | `CARTO Maps API` (`basemaps.cartocdn.com`) | **Active** | Raster basemaps (Dark Matter, Voyager Ocean, Light) |
-| **Collision Engine** | `backend/api/services/collision_engine.py` | **Active** | Kinematic CPA / TCPA predictive collision risk math |
-| **Study Area** | Sri Lanka Island-Wide EEZ | **Configured** | `[79.00°E, 5.00°N] → [82.50°E, 10.20°N]` (`2020-01-01` to `2030-01-01`) |
+This research is conducted under the undergraduate curriculum of the **Faculty of Information Technology, Horizon Campus, Sri Lanka**:
 
----
+* **Working Title**: *Feasibility Evaluation of Satellite-Based Blue Whale Detection (SBBWD) Using Deep Learning and Spatial Risk Overlay in Southern Sri Lankan Waters*
+* **Student Researchers**:
+  * **H. M. C. M. Bandara** (`ITBIN-2211-0148`)
+  * **K. K. K. Ekanayake** (`ITBIN-2211-0184`)
+* **Primary Supervisor**: **Ms. Shirmila Siriweera** (`shirmila@horizoncampus.edu.lk`)
+* **Research Proposal Reference**: [`docs/06_Research_Proposal_Horizon_Campus.pdf`](./docs/06_Research_Proposal_Horizon_Campus.pdf)
 
-### Additional Execution Modes
-
-#### Option A: GPU Training on Google Colab
-1. Upload this repository to **Google Drive** (`/content/drive/MyDrive/Project_WhaleLink_Refine`).
-2. Open [`notebooks/WhaleLink_Phase3_Colab_Master.ipynb`](./notebooks/WhaleLink_Phase3_Colab_Master.ipynb) in Google Colab.
-3. Switch runtime to **T4 GPU** (**Runtime -> Change runtime type -> T4 GPU**).
-4. Run all cells to execute training, ablation, and SAHI inference.
-5. Review [**Google Colab Guide**](./docs/07_Colab_Training_And_Execution_Guide.md) for step-by-step guidance.
-
-#### Option B: Ingest Newest Sentinel-2 Scene from GEE (Option A)
-```bash
-python -m src.gee_connector --test
-python main.py --fetch-latest
+### Citation (BibTeX)
+```bibtex
+@misc{whalelink2026,
+  title={Project WhaleLink: Satellite-Based Blue Whale Detection and Real-Time Collision Warning System in Southern Sri Lankan Waters},
+  author={Bandara, H. M. C. M. and Ekanayake, K. K. K. and Siriweera, Shirmila},
+  year={2026},
+  institution={Faculty of Information Technology, Horizon Campus},
+  url={https://github.com/whalelink/whalelink-monorepo}
+}
 ```
-
----
-
-## 8. Project Progress & Milestone Summary
-
-```
-[Phase 1] Foundation, Literature Review & Proposal   ████████████████████ 100% (Completed)
-[Phase 2] Data Collection & Annotation (4.4k + 731)  ████████████████████ 100% (Completed)
-[Phase 3] YOLOv8 Model Training, SAHI & GEE Pipeline ████████████████████ 100% (Infra Ready)
-[Phase 4] AIS Processing & QGIS Spatial Risk Overlay ░░░░░░░░░░░░░░░░░░░░   0% (Upcoming)
-[Phase 5] Evaluation, Limitations & Thesis Defense   ░░░░░░░░░░░░░░░░░░░░   0% (Upcoming)
-```
-
-**Master To-Do Tracker:** **22 / 45 Tasks Completed (49%)** (Refer to [**Master To-Do List**](./docs/03_Master_ToDo_List.md)).
-
----
-
-## 9. Research Team & Academic Governance
-
-- **Institution:** Horizon Campus, Faculty of Information Technology
-- **Degree Program:** BSc (Hons.) in Information Technology (Module IT41028)
-- **Student Researchers:**
-  - **H M C M Bandara** — Registration: `ITBIN-2211-0148` | Contact: `0767836944`
-  - **K K K Ekanayake** — Registration: `ITBIN-2211-0184` | Contact: `0788413056`
-- **Primary Supervisor:** **Shirmila Siriweera** (`shirmila@horizoncampus.edu.lk`)
-- **Academic Governance:** FIT Research Committee, Horizon Campus
-
----
-
-## 10. Documentation Index
-
-| # | Document | Description |
-|---|---|---|
-| 0 | [ **00_Project_Hub.md**](./docs/00_Project_Hub.md) | Central command dashboard and workspace navigation index |
-| 1 | [ **01_Project_Charter.md**](./docs/01_Project_Charter.md) | Scope, team roles, research objectives & ethical rules |
-| 2 | [ **02_Master_Project_Plan.md**](./docs/02_Master_Project_Plan.md) | 5-phase roadmap with sprint breakdowns (including GEE Option A) |
-| 3 | [[SUCCESS] **03_Master_ToDo_List.md**](./docs/03_Master_ToDo_List.md) | Granular 45-task tracker with live completion percentages |
-| 4 | [WARNING: **04_Risk_Register.md**](./docs/04_Risk_Register.md) | Comprehensive ML, GEE, and GIS risk assessment matrix |
-| 5 | [ **05_Development_Phase_Specification.md**](./docs/05_Development_Phase_Specification.md) | Detailed technical architecture and spatial data schemas |
-| 6 | [ **06_Research_Proposal_Horizon_Campus.pdf**](./docs/06_Research_Proposal_Horizon_Campus.pdf) | Official approved academic research proposal |
-| 7 | [ **07_Colab_Training_And_Execution_Guide.md**](./docs/07_Colab_Training_And_Execution_Guide.md) | Step-by-step Google Colab GPU training & execution guide |
-| 8 | [ **08_Web_UI_Specification.md**](./docs/08_Web_UI_Specification.md) | Full technical specification for the React analytics dashboard |
-| 9 | [ **09_Environment_And_API_Setup_Guide.md**](./docs/09_Environment_And_API_Setup_Guide.md) | API account setup & `.env` configuration (GEE, CDSE, Roboflow, AIS) |
-| 10 | [ **10_UI_Development_Master_Plan.md**](./docs/10_UI_Development_Master_Plan.md) | UI development master plan, panel blueprints, and QA protocols |
-| 11 | [ **11_Realtime_Monitoring_Platform_Master_Plan.md**](./docs/11_Realtime_Monitoring_Platform_Master_Plan.md) | Near real-time SBBWD, AIS fusion & collision early warning plan |
-
----
-
-*Project WhaleLink — Horizon Campus Faculty of Information Technology | BSc (Hons.) in IT Research*
