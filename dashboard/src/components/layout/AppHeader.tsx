@@ -1,15 +1,21 @@
 import { useState, useEffect } from 'react'
-import { Waves, Satellite, Database, Bell, Search, BellRing, Clock } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { Waves, Satellite, Database, Bell, Search, BellRing, Clock, CheckCircle2, AlertCircle } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { useAlertStore } from '@/store/useAlertStore'
+import { apiGeeHealth, apiSatelliteLatest, type SatelliteLatestResponse } from '@/lib/apiClient'
 
 export default function AppHeader() {
+  const navigate = useNavigate()
   const { alerts, toggleDrawer } = useAlertStore()
   const unackCount = alerts.filter((a) => !a.acknowledged).length
 
   const [clock, setClock] = useState(() =>
     new Date().toLocaleTimeString('en-US', { hour12: false })
   )
+  const [searchVal, setSearchVal] = useState('')
+  const [geeStatus, setGeeStatus] = useState<{ connected: boolean; message: string } | null>(null)
+  const [latestScene, setLatestScene] = useState<SatelliteLatestResponse | null>(null)
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -17,6 +23,28 @@ export default function AppHeader() {
     }, 1000)
     return () => clearInterval(id)
   }, [])
+
+  useEffect(() => {
+    // Poll live GEE connection and latest Sentinel-2 pass
+    apiGeeHealth()
+      .then((res) => setGeeStatus(res))
+      .catch(() => setGeeStatus({ connected: false, message: 'GEE offline' }))
+
+    apiSatelliteLatest()
+      .then((res) => setLatestScene(res))
+      .catch(() => null)
+  }, [])
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!searchVal.trim()) return
+    const q = searchVal.trim()
+    if (/^\d+$/.test(q)) {
+      navigate('/live')
+    } else {
+      navigate('/map')
+    }
+  }
 
   return (
     <header className="sticky top-0 z-40 flex h-16 w-full items-center justify-between border-b border-slate-200 bg-white/95 backdrop-blur-sm px-6 shadow-saas-sm">
@@ -46,14 +74,16 @@ export default function AppHeader() {
       </div>
 
       {/* ── Search ── */}
-      <div className="hidden lg:flex items-center w-72 relative">
+      <form onSubmit={handleSearch} className="hidden lg:flex items-center w-72 relative">
         <Search className="w-4 h-4 absolute left-3 text-slate-400 pointer-events-none" />
         <input
           type="text"
+          value={searchVal}
+          onChange={(e) => setSearchVal(e.target.value)}
           placeholder="Search scene, MMSI, sector..."
           className="w-full h-8 pl-9 pr-3 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-ocean-500 focus:bg-white focus:shadow-md focus:shadow-ocean-100/50 transition-all duration-200"
         />
-      </div>
+      </form>
 
       {/* ── Live Clock ── */}
       <div className="hidden lg:flex items-center gap-1.5 text-xs text-slate-500 font-mono bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200 flex-shrink-0">
@@ -73,14 +103,28 @@ export default function AppHeader() {
         </div>
 
         <div className="flex items-center gap-2.5">
-          {/* Sentinel-2 badge with pulsing dot */}
-          <Badge variant="success" className="flex items-center gap-1.5 py-1">
+          {/* Live GEE / Sentinel-2 Telemetry Badge */}
+          <Badge
+            variant={geeStatus?.connected ? 'success' : 'info'}
+            className="flex items-center gap-1.5 py-1 cursor-default"
+            title={
+              latestScene?.id
+                ? `Latest Scene: ${latestScene.id}\nAcquired: ${latestScene.datetime || 'recent'}\nCloud Cover: ${latestScene.cloud_pct ?? 0}%`
+                : geeStatus?.message || 'GEE Engine'
+            }
+          >
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+              <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
+                geeStatus?.connected ? 'bg-emerald-400' : 'bg-sky-400'
+              }`} />
+              <span className={`relative inline-flex rounded-full h-2 w-2 ${
+                geeStatus?.connected ? 'bg-emerald-500' : 'bg-sky-500'
+              }`} />
             </span>
-            <Satellite className="w-3 h-3 text-emerald-600" />
-            <span className="font-medium text-xs">Sentinel-2 Live</span>
+            <Satellite className="w-3 h-3 text-slate-700" />
+            <span className="font-medium text-xs">
+              {latestScene?.spacecraft || 'Sentinel-2 L2A'}
+            </span>
           </Badge>
 
           {/* Alert bell */}

@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/components/ui/table'
 import AblationBarChart from '@/components/charts/AblationBarChart'
+import { ModelStatusCard } from '@/components/model/ModelStatusCard'
 import { useDashboardStore } from '@/store/useDashboardStore'
 
 export default function AblationPage() {
@@ -156,6 +157,9 @@ export default function AblationPage() {
           </Card>
         </div>
       </div>
+
+      {/* Production YOLOv8 Model Weights & Readiness Inspector */}
+      <ModelStatusCard />
 
       {/* Full Comparative Benchmark Table */}
       <Card className="shadow-md overflow-hidden">

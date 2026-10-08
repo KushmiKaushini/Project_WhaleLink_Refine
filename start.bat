@@ -63,10 +63,20 @@ for %%P in (8000 5173) do (
 echo   [OK] Ports cleared.
 echo.
 
-:: Step 5: Database Initialization
-echo [5/6] Initializing Database...
-python -m backend.db.init_db > "%PROJECT_ROOT%logs\db_init.log" 2>&1
-echo   [OK] Database initialized.
+:: Step 5: Database Implementation Check
+echo [5/6] Checking Database on device...
+python -c "import os, sqlite3, sys; p = os.path.join(r'%PROJECT_ROOT%', 'data', 'whalelink.db'); sys.exit(0 if os.path.isfile(p) and os.path.getsize(p) > 0 and len([r[0] for r in sqlite3.connect(p).cursor().execute('SELECT name FROM sqlite_master') if r[0] in ('vessel_positions','whale_sightings','risk_sectors','collision_alerts_log','speed_directives')]) >= 5 else 1)" >nul 2>&1
+if errorlevel 1 (
+    echo   Database not implemented on device -- implementing schema and seeding data...
+    python -m backend.db.init_db > "%PROJECT_ROOT%logs\db_init.log" 2>&1
+    if errorlevel 1 (
+        echo   [WARN] Database implementation had warnings -- check logs\db_init.log
+    ) else (
+        echo   [OK] Database successfully implemented on device.
+    )
+) else (
+    echo   [OK] Database already implemented on device (%PROJECT_ROOT%data\whalelink.db).
+)
 echo.
 
 :: Step 6: Launch Services

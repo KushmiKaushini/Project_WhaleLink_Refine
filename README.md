@@ -16,7 +16,7 @@
   <b>Autonomous Earth Observation • Slicing Aided Hyper Inference (SAHI) • Real-Time AIS Radar • Dynamic CPA/TCPA Collision Risk</b>
 </p>
 
-[Documentation Index](./docs/README.md) • [Complete Honours Thesis](./docs/thesis/README.md) • [System Architecture](./docs/01_system_architecture.md) • [Visualizations & Maps](#model-inference--marine-augmented-detection-visualizations) • [Outputs Catalog](#geospatial-deliverables--output-artifact-catalog) • [User Manual](./docs/07_operator_and_user_manual.md)
+[Documentation Index](./docs/README.md) • [System Architecture](./docs/01_system_architecture.md) • [Visualizations & Maps](#model-inference--marine-augmented-detection-visualizations) • [Outputs Catalog](#geospatial-deliverables--output-artifact-catalog) • [User Manual](./docs/07_operator_and_user_manual.md)
 
 </div>
 
@@ -341,13 +341,12 @@ All operational GIS rasters, vector geometries, model predictions, and audit sum
 
 ---
 
-## Technical Documentation and Complete Thesis
+## Technical Documentation
 
-The complete documentation and full undergraduate dissertation are available in the [`docs/`](./docs/) directory:
+The complete technical specifications, research methodology, and operational manuals are available in the [`docs/`](./docs/) directory:
 
 | Document | Description |
 | :--- | :--- |
-| **[Complete Honours Thesis](./docs/thesis/README.md)** | Full 7-Chapter academic dissertation submitted to Horizon Campus |
 | **[01. System Architecture](./docs/01_system_architecture.md)** | Microservices, async loops, PostGIS schemas & concurrency model |
 | **[02. Dataset & Preprocessing](./docs/02_dataset_and_preprocessing.md)** | Sentinel-2 BOA radiometry, SAHI window tiling & marine augmentations |
 | **[03. Model Development & Ablation](./docs/03_model_development_and_ablation.md)** | YOLOv8 losses, ablation benchmarks & biological morphometrics |
