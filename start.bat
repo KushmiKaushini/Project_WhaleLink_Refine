@@ -13,6 +13,10 @@ cd /d "%PROJECT_ROOT%"
 if not exist "%PROJECT_ROOT%logs" mkdir "%PROJECT_ROOT%logs"
 if not exist "%PROJECT_ROOT%data" mkdir "%PROJECT_ROOT%data"
 
+:: Check CLI flags for Docker mode
+if /i "%~1"=="--docker" goto RUN_DOCKER
+if /i "%~1"=="-d" goto RUN_DOCKER
+
 :: Step 1: Virtual Environment
 echo [1/6] Checking Python Virtual Environment...
 if exist "%PROJECT_ROOT%.venv\Scripts\activate.bat" (
@@ -94,3 +98,32 @@ echo    - API Docs:  http://localhost:8000/docs
 echo ======================================================================
 echo Close the individual terminal windows to stop the services.
 pause
+goto :eof
+
+:RUN_DOCKER
+echo ======================================================================
+echo    Launching WhaleLink with Docker Compose
+echo ======================================================================
+echo.
+docker --version >nul 2>&1
+if errorlevel 1 (
+    echo [ERROR] Docker CLI is not installed or not in PATH.
+    echo Please install Docker Desktop and start it.
+    pause
+    exit /b 1
+)
+
+if not exist "%PROJECT_ROOT%.env" (
+    if exist "%PROJECT_ROOT%.env.sample" (
+        echo Copying .env.sample to .env...
+        copy "%PROJECT_ROOT%.env.sample" "%PROJECT_ROOT%.env" >nul
+    )
+)
+
+echo Starting Docker Compose stack (PostGIS + Backend + Dashboard)...
+echo Dashboard: http://localhost:3000
+echo API Docs:  http://localhost:8000/docs
+echo PostGIS:   localhost:5432
+echo.
+docker compose up --build
+goto :eof
