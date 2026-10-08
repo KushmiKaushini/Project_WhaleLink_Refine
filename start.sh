@@ -405,20 +405,42 @@ cleanup_port 8000
 cleanup_port 5173
 
 # ══════════════════════════════════════════════════════════════════════════════
-# STEP 5 — SQLite Database Initialisation
+# STEP 5 — SQLite Database Implementation Check
 # ══════════════════════════════════════════════════════════════════════════════
-step "5/9  Database Initialisation (SQLite)"
+step "5/9  Database Implementation on Device (SQLite)"
 
 DB_PATH="$PROJECT_ROOT/data/whalelink.db"
 
-if [ -f "$DB_PATH" ]; then
+DB_IMPLEMENTED=$(python - <<'PYEOF' 2>/dev/null
+import os, sqlite3, sys
+db_path = "data/whalelink.db"
+if not os.path.isfile(db_path) or os.path.getsize(db_path) == 0:
+    print("0")
+    sys.exit(0)
+try:
+    conn = sqlite3.connect(db_path)
+    cur = conn.cursor()
+    cur.execute("SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('vessel_positions', 'whale_sightings', 'risk_sectors', 'collision_alerts_log', 'speed_directives');")
+    cnt = cur.fetchone()[0]
+    conn.close()
+    print("1" if cnt >= 5 else "0")
+except Exception:
+    print("0")
+PYEOF
+)
+
+if [ "$DB_IMPLEMENTED" = "1" ]; then
     DB_SIZE=$(du -sh "$DB_PATH" 2>/dev/null | cut -f1 || echo "exists")
-    ok "Database already exists  [$DB_SIZE]  $DB_PATH"
+    ok "Database already implemented on device  [$DB_SIZE]  $DB_PATH"
 else
-    info "Initialising SQLite database ..."
-    python -m backend.db.init_db >> "$PROJECT_ROOT/logs/db_init.log" 2>&1 \
-        && ok "Database initialised → $DB_PATH" \
-        || { warn "DB init had warnings — check logs/db_init.log"; WARN_COUNT=$((WARN_COUNT+1)); }
+    info "Database not implemented on device — implementing schema & seeding initial data ..."
+    if python -m backend.db.init_db >> "$PROJECT_ROOT/logs/db_init.log" 2>&1; then
+        DB_SIZE=$(du -sh "$DB_PATH" 2>/dev/null | cut -f1 || echo "created")
+        ok "Database successfully implemented on device  [$DB_SIZE] → $DB_PATH"
+    else
+        warn "Database implementation encountered warnings — check logs/db_init.log"
+        WARN_COUNT=$((WARN_COUNT+1))
+    fi
 fi
 
 # ══════════════════════════════════════════════════════════════════════════════

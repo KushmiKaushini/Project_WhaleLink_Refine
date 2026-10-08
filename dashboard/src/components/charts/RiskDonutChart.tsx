@@ -16,9 +16,11 @@ interface RiskDonutChartProps {
 }
 
 export function RiskDonutChart({ title, riskSummary }: RiskDonutChartProps) {
-  const criticalCount = riskSummary?.top_risk_sectors?.filter((s) => s.tier === 'CRITICAL').length || 2
-  const highCount = riskSummary?.top_risk_sectors?.filter((s) => s.tier === 'HIGH').length || 2
-  const modCount = riskSummary?.top_risk_sectors?.filter((s) => s.tier === 'MODERATE').length || 1
+  const sectors = riskSummary?.top_risk_sectors || []
+  const criticalCount = sectors.filter((s) => s.tier === 'CRITICAL').length
+  const highCount = sectors.filter((s) => s.tier === 'HIGH').length
+  const modCount = sectors.filter((s) => s.tier === 'MODERATE').length
+  const lowCount = sectors.filter((s) => s.tier === 'LOW').length
 
   const data = [
     {
@@ -32,11 +34,16 @@ export function RiskDonutChart({ title, riskSummary }: RiskDonutChartProps) {
       color: RISK_COLORS.HIGH,
     },
     {
-      name: 'Moderate Risk (Buffer Area)',
+      name: 'Moderate Risk (Buffer)',
       value: modCount,
       color: RISK_COLORS.MODERATE,
     },
-  ]
+    {
+      name: 'Low Risk / Monitored',
+      value: lowCount,
+      color: RISK_COLORS.LOW,
+    },
+  ].filter((item) => item.value > 0)
 
   const total = data.reduce((acc, curr) => acc + curr.value, 0)
 
@@ -46,9 +53,14 @@ export function RiskDonutChart({ title, riskSummary }: RiskDonutChartProps) {
         <CardTitle>{title}</CardTitle>
       </CardHeader>
       <CardContent className="flex-1 pb-4">
-        <div className="h-[240px] w-full relative">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
+        {total === 0 ? (
+          <div className="h-[240px] flex items-center justify-center text-xs text-slate-400">
+            No active high-risk sectors loaded
+          </div>
+        ) : (
+          <div className="h-[240px] w-full relative">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
               <Pie
                 data={data}
                 dataKey="value"
@@ -77,6 +89,7 @@ export function RiskDonutChart({ title, riskSummary }: RiskDonutChartProps) {
             </PieChart>
           </ResponsiveContainer>
         </div>
+        )}
       </CardContent>
     </Card>
   )

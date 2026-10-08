@@ -18,36 +18,7 @@ import { Button } from '@/components/ui/button'
 import MetricChart from '@/components/charts/MetricChart'
 import LossChart from '@/components/charts/LossChart'
 import { useDashboardStore } from '@/store/useDashboardStore'
-import type { TrainingEpoch, ExperimentSummary } from '@/types/experiment'
-
-/**
- * Generates smooth convergence curve data from final experiment metrics.
- * Used as a placeholder when epoch-level CSV rows are not available.
- */
-function synthesiseEpochCurves(exp: ExperimentSummary, numEpochs = 50): TrainingEpoch[] {
-  return Array.from({ length: numEpochs }, (_, i) => {
-    const epoch = i + 1
-    const decay  = Math.exp(-epoch / 12)
-    const growth = 1 - Math.exp(-epoch / 10)
-    const finalMap = exp.map50 ?? 0.879
-    const finalPrec = exp.precision ?? 0.884
-    const finalRec  = exp.recall ?? 0.832
-    return {
-      epoch,
-      train_box_loss: +(0.085 * decay + 0.015).toFixed(4),
-      train_cls_loss: +(0.065 * decay + 0.012).toFixed(4),
-      train_dfl_loss: +(0.045 * decay + 0.009).toFixed(4),
-      val_box_loss:   +(0.092 * decay + 0.019).toFixed(4),
-      val_cls_loss:   +(0.071 * decay + 0.016).toFixed(4),
-      val_dfl_loss:   +(0.049 * decay + 0.011).toFixed(4),
-      precision: +(finalPrec * growth + 0.45 * (1 - growth)).toFixed(4),
-      recall:    +(finalRec  * growth + 0.38 * (1 - growth)).toFixed(4),
-      map50:     +(finalMap  * growth + 0.40 * (1 - growth)).toFixed(4),
-      map50_95:  +((exp.map50_95 ?? 0.574) * growth + 0.20 * (1 - growth)).toFixed(4),
-      lr:        +(0.005 * Math.cos((epoch / numEpochs) * (Math.PI / 2))).toFixed(6),
-    }
-  })
-}
+import type { TrainingEpoch } from '@/types/experiment'
 
 export default function MetricsPage() {
   const { experiments, isLoading } = useDashboardStore()
@@ -63,11 +34,7 @@ export default function MetricsPage() {
   }, [experiments, selectedExperiment])
 
   const currentExp = experiments.find((e) => e.id === selectedExperiment) || experiments[0]
-  const epochData: TrainingEpoch[] = currentExp?.rows?.length
-    ? currentExp.rows as unknown as TrainingEpoch[]
-    : currentExp
-    ? synthesiseEpochCurves(currentExp, currentExp.epochs)
-    : []
+  const epochData: TrainingEpoch[] = (currentExp?.rows as unknown as TrainingEpoch[]) ?? []
 
   return (
     <div className="space-y-6">

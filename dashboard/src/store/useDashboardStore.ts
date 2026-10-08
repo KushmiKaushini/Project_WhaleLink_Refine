@@ -49,6 +49,7 @@ function adaptExperiments(data: ExperimentResult[]): ExperimentSummary[] {
     latency_ms:   0,
     augmented:    e.augmentation,
     notes:        e.augmentation ? 'Marine-domain augmentation applied' : 'Baseline training',
+    rows:         e.rows,
   }))
 }
 
@@ -121,7 +122,7 @@ export const useDashboardStore = create<DashboardState>((set) => ({
         isBackendConnected: true,
       })
     } catch {
-      // Backend unreachable — fall back to mock data silently
+      // Backend unreachable
       set({ isLoading: false, isBackendConnected: false })
     }
   },
@@ -130,14 +131,14 @@ export const useDashboardStore = create<DashboardState>((set) => ({
 // ─── Selectors ───────────────────────────────────────────────────────────────
 
 export const selectBestMap50 = (state: DashboardState): number => {
-  if (!state.experiments || state.experiments.length === 0) return 0.879
+  if (!state.experiments || state.experiments.length === 0) return 0.0
   return Math.max(...state.experiments.map((e) => e.map50))
 }
 
 export const selectTotalDetections = (state: DashboardState): number =>
-  state.detections?.features?.length || 8
+  state.detections?.features?.length ?? 0
 
 export const selectHighRiskCount = (state: DashboardState): number =>
   state.riskSummary?.top_risk_sectors?.filter(
     (s) => s.tier === 'CRITICAL' || s.tier === 'HIGH'
-  ).length || 4
+  ).length ?? 0

@@ -12,6 +12,7 @@ import AlertsPage from '@/pages/AlertsPage'
 import LivePage from '@/pages/LivePage'
 import ReplayPage from '@/pages/ReplayPage'
 import SeverityAlertBanner from '@/components/alerts/SeverityAlertBanner'
+import AlertFeedDrawer from '@/components/alerts/AlertFeedDrawer'
 import { useDashboardStore } from '@/store/useDashboardStore'
 import { useAlertStore } from '@/store/useAlertStore'
 
@@ -32,6 +33,9 @@ export default function App() {
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans antialiased">
       {/* SaaS Navigation Header */}
       <AppHeader />
+
+      {/* Global Slide-Out Alert Feed Drawer */}
+      <AlertFeedDrawer />
 
       {/* Global Severity Alert Banner */}
       <SeverityAlertBanner />

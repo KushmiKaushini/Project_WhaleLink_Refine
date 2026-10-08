@@ -18,6 +18,7 @@ import { useLiveStreamStore } from '@/store/useLiveStreamStore'
 import LatencyIndicator from '@/components/stream/LatencyIndicator'
 import LiveVesselTable from '@/components/stream/LiveVesselTable'
 import LiveEventFeed from '@/components/stream/LiveEventFeed'
+import { AisGatewaysStatusCard } from '@/components/stream/AisGatewaysStatusCard'
 import LiveMap from '@/components/map/LiveMap'
 
 export default function LivePage() {
@@ -257,6 +258,9 @@ export default function LivePage() {
               <LiveEventFeed />
             </CardContent>
           </Card>
+
+          {/* Upstream AIS Telemetry Gateways Status */}
+          <AisGatewaysStatusCard />
 
           <Card className="bg-slate-950 text-slate-100 border border-slate-800 rounded-xl shadow-xl overflow-hidden">
             <div className="flex items-center gap-2 px-4 py-2.5 bg-slate-900 border-b border-slate-800">

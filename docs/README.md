@@ -57,23 +57,7 @@
 | **[09. Developer Integration & SDK](./09_developer_integration_and_sdk.md)** | Python SDK & PostGIS Recipes | `WhaleLinkClient` Python SDK, TypeScript WebSocket hook, cURL recipes, PostGIS SQL cookbook |
 | **[10. Research Deep-Dive](./10_research_methodology_and_deep_dive.md)** | Literature Synthesis & Methodology | Comparative review (Kapoor, Guirado, Cubaynes, de Vos, Nisi), $t$-tests, confusion matrices |
 | **[11. Deployment & Runbook](./11_deployment_and_troubleshooting_runbook.md)** | Production Deployment & Triage | systemd service units, Docker compose, `.env` matrix, incident triage & troubleshooting matrix |
-| **[Complete Honours Thesis](./thesis/README.md)** | Full Academic Dissertation | 7 Complete Chapters, Declaration, Abstract, Literature Review, Methodology, Results & Appendices |
-
----
-
-## Complete Honours Thesis Chapters
-
-The full academic dissertation for the **BSc (Hons.) in Information Technology** is available in the [`docs/thesis/`](./thesis/) directory:
-
-- **[Dissertation Overview & Abstract](./thesis/README.md)**: Formal declaration, abstract, and comprehensive table of contents.
-- **[Chapter 1: Introduction](./thesis/01_Chapter_1_Introduction.md)**: Research background, problem statement, research aim and 6 measurable objectives.
-- **[Chapter 2: Literature Review](./thesis/02_Chapter_2_Literature_Review.md)**: Remote sensing platforms, deep learning architectures, small target detection, and cetacean ship strike crisis.
-- **[Chapter 3: Research Methodology](./thesis/03_Chapter_3_Research_Methodology.md)**: Data ingestion, SAHI sliding window pipeline, marine data augmentation, and spatial risk mathematics.
-- **[Chapter 4: System Implementation](./thesis/04_Chapter_4_System_Implementation.md)**: FastAPI async architecture, WebSocket streaming hub, dual PostGIS/SQLite ORM, and React/Deck.gl radar.
-- **[Chapter 5: Experimental Results](./thesis/05_Chapter_5_Experimental_Results_and_Evaluation.md)**: Controlled ablation benchmarks, confidence sweeps, latency audits, and 15nm southward TSS shift evaluation ($100\%$ risk elimination).
-- **[Chapter 6: Discussion & Policy](./thesis/06_Chapter_6_Discussion_Ethics_and_Policy.md)**: Environmental limitations, ethical spatial privacy protocol, and International Maritime Organization (IMO) policy briefs.
-- **[Chapter 7: Conclusions & Future Work](./thesis/07_Chapter_7_Conclusion_and_Future_Work.md)**: Core scientific contributions and future multi-modal Sentinel-1 SAR and acoustic buoy networks.
-- **[References & Appendices](./thesis/08_References_and_Appendices.md)**: IEEE formatted bibliography, hardware/software matrices, and REST API schemas.
+| **[Research Proposal](./06_Research_Proposal_Horizon_Campus.pdf)** | Academic Proposal Document | Official undergraduate research proposal submitted to Horizon Campus (PDF) |
 
 ---
 

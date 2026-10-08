@@ -160,25 +160,72 @@ def get_detection_summary() -> dict:
 
 # ─── Experiment Metrics ───────────────────────────────────────────────────────
 
+def _load_epoch_metrics_for_exp(exp_id: str) -> list[dict]:
+    """Load epoch-by-epoch training metrics for an experiment from runs/detect/."""
+    # Map experiment id to folder
+    folder_mapping = {
+        "exp01": "exp01_baseline_nano",
+        "exp02": "exp02_baseline_small",
+        "exp03": "exp03_augmented_small",
+    }
+    folder_name = folder_mapping.get(exp_id, exp_id)
+    csv_file = _PROJECT_ROOT / "runs" / "detect" / folder_name / "results.csv"
+    if not csv_file.exists():
+        return []
+
+    epochs = []
+    try:
+        with open(csv_file) as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                # Strip keys in case of leading/trailing spaces
+                clean_row = {k.strip(): v.strip() for k, v in row.items() if k is not None}
+                try:
+                    epochs.append({
+                        "epoch":          int(float(clean_row.get("epoch", 0))),
+                        "train_box_loss": round(float(clean_row.get("train/box_loss", 0.0)), 4),
+                        "train_cls_loss": round(float(clean_row.get("train/cls_loss", 0.0)), 4),
+                        "train_dfl_loss": round(float(clean_row.get("train/dfl_loss", 0.0)), 4),
+                        "val_box_loss":   round(float(clean_row.get("val/box_loss", 0.0)), 4),
+                        "val_cls_loss":   round(float(clean_row.get("val/cls_loss", 0.0)), 4),
+                        "val_dfl_loss":   round(float(clean_row.get("val/dfl_loss", 0.0)), 4),
+                        "precision":      round(float(clean_row.get("metrics/precision(B)", 0.0)), 4),
+                        "recall":         round(float(clean_row.get("metrics/recall(B)", 0.0)), 4),
+                        "map50":          round(float(clean_row.get("metrics/mAP50(B)", 0.0)), 4),
+                        "map50_95":       round(float(clean_row.get("metrics/mAP50-95(B)", 0.0)), 4),
+                        "lr":             float(clean_row.get("lr/pg0", 0.0)),
+                    })
+                except (ValueError, TypeError):
+                    continue
+    except Exception as e:
+        log.warning("Could not read training epochs for %s: %s", exp_id, e)
+    return epochs
+
+
 def load_experiment_results() -> list[dict]:
-    """Load ablation study metrics from CSV output."""
+    """Load ablation study metrics from CSV output, enriched with actual epoch curves."""
     csv_path = Path(settings.METRICS_OUTPUT_DIR) / "ablation_study.csv"
     if not csv_path.exists():
-        # Return well-known defaults matching the original dashboard mock
-        return [
-            {"id": "exp01", "label": "Baseline YOLOv8s",      "model": "yolov8s", "epochs": 50, "map50": 0.837, "map50_95": 0.521, "precision": 0.814, "recall": 0.793, "f1": 0.803, "augmentation": False, "status": "completed"},
-            {"id": "exp02", "label": "Marine Augmented v1",   "model": "yolov8s", "epochs": 75, "map50": 0.864, "map50_95": 0.553, "precision": 0.851, "recall": 0.832, "f1": 0.841, "augmentation": True,  "status": "completed"},
-            {"id": "exp03", "label": "Marine Augmented v2",   "model": "yolov8s", "epochs": 100,"map50": 0.879, "map50_95": 0.578, "precision": 0.873, "recall": 0.861, "f1": 0.867, "augmentation": True,  "status": "completed"},
+        fallback_exps = [
+            {"id": "exp01", "label": "Baseline YOLOv8n",      "model": "yolov8n", "epochs": 50, "map50": 0.8654, "map50_95": 0.438, "precision": 0.8084, "recall": 0.8173, "f1": 0.8128, "augmentation": False, "status": "completed"},
+            {"id": "exp02", "label": "Baseline YOLOv8s",      "model": "yolov8s", "epochs": 50, "map50": 0.8620, "map50_95": 0.4347, "precision": 0.8258, "recall": 0.7957, "f1": 0.8105, "augmentation": False, "status": "completed"},
+            {"id": "exp03", "label": "Marine Augmented YOLOv8s", "model": "yolov8s", "epochs": 100,"map50": 0.8713, "map50_95": 0.4249, "precision": 0.8252, "recall": 0.8088, "f1": 0.8169, "augmentation": True,  "status": "completed"},
         ]
+        for exp in fallback_exps:
+            exp["rows"] = _load_epoch_metrics_for_exp(exp["id"])
+        return fallback_exps
+
     try:
         results = []
         with open(csv_path) as f:
             for i, row in enumerate(csv.DictReader(f)):
+                exp_id = row.get("id", f"exp{i+1:02d}")
+                epoch_rows = _load_epoch_metrics_for_exp(exp_id)
                 results.append({
-                    "id":          row.get("id", f"exp{i+1:02d}"),
+                    "id":          exp_id,
                     "label":       row.get("label", row.get("name", f"Experiment {i+1}")),
                     "model":       row.get("model", "yolov8s"),
-                    "epochs":      int(row.get("epochs", 50)),
+                    "epochs":      int(row.get("epochs", len(epoch_rows) or 50)),
                     "map50":       float(row.get("map50", 0.0)),
                     "map50_95":    float(row.get("map50_95", 0.0)),
                     "precision":   float(row.get("precision", 0.0)),
@@ -186,6 +233,7 @@ def load_experiment_results() -> list[dict]:
                     "f1":          float(row.get("f1", 0.0)),
                     "augmentation":row.get("augmentation", "false").lower() == "true",
                     "status":      "completed",
+                    "rows":        epoch_rows,
                 })
         return results
     except Exception as e:

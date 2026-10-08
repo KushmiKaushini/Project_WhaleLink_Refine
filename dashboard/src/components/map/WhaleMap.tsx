@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useMemo } from 'react'
 import { MapContainer, TileLayer, CircleMarker, Polygon, Popup, useMap } from 'react-leaflet'
+import L from 'leaflet'
+import 'leaflet.heat'
 import 'leaflet/dist/leaflet.css'
-import { Layers, MapPin, Compass } from 'lucide-react'
+import { Layers, MapPin, Compass, Flame } from 'lucide-react'
 import { WhaleFeature } from '@/types/detection'
 import { Badge } from '@/components/ui/badge'
 
@@ -65,6 +67,37 @@ function MapUpdater({ center, zoom }: { center: [number, number]; zoom: number }
   return null
 }
 
+// Leaflet.heat overlay layer for continuous whale surfacing density
+function WhaleHeatmapLayer({ points }: { points: [number, number, number][] }) {
+  const map = useMap()
+
+  useEffect(() => {
+    if (!map || points.length === 0) return
+
+    const heatLayer = (L as any).heatLayer(points, {
+      radius: 30,
+      blur: 22,
+      maxZoom: 13,
+      max: 1.0,
+      gradient: {
+        0.2: '#0284c7',
+        0.4: '#10b981',
+        0.6: '#f59e0b',
+        0.8: '#f97316',
+        1.0: '#e11d48',
+      },
+    })
+
+    heatLayer.addTo(map)
+
+    return () => {
+      map.removeLayer(heatLayer)
+    }
+  }, [map, points])
+
+  return null
+}
+
 export default function WhaleMap({
   detections,
   selectedDetection,
@@ -74,6 +107,15 @@ export default function WhaleMap({
   height = '500px',
 }: WhaleMapProps) {
   const [selectedBasemap, setSelectedBasemap] = useState<BasemapKey>('voyager')
+  const [layerMode, setLayerMode] = useState<'points' | 'heatmap' | 'both'>('points')
+
+  // Compute heatmap data points from detections
+  const heatPoints = useMemo<[number, number, number][]>(() => {
+    return detections.map((f) => {
+      const [lon, lat] = f.geometry.coordinates
+      return [lat, lon, f.properties.confidence || 0.8]
+    })
+  }, [detections])
 
   // Study Area Center (Sri Lanka Island-Wide)
   const defaultCenter: [number, number] = [7.60, 80.70]
@@ -162,8 +204,14 @@ export default function WhaleMap({
           </Polygon>
         )}
 
-        {/* Whale SBBWD Detections */}
-        {detections.map((feature) => {
+        {/* Continuous Whale Surfacing Density Heatmap */}
+        {(layerMode === 'heatmap' || layerMode === 'both') && (
+          <WhaleHeatmapLayer points={heatPoints} />
+        )}
+
+        {/* Whale SBBWD Detection Point Markers */}
+        {(layerMode === 'points' || layerMode === 'both') &&
+          detections.map((feature) => {
           const [lon, lat] = feature.geometry.coordinates
           const { confidence, collision_risk_tier, estimated_length_m, acquisition_date, aspect_ratio } =
             feature.properties
@@ -249,6 +297,46 @@ export default function WhaleMap({
           />
         )}
       </MapContainer>
+
+      {/* Sighting Visualization Mode Selector (Top Left) */}
+      <div className="absolute top-3 left-3 z-[1000] bg-white/95 backdrop-blur-md p-1.5 rounded-xl border border-slate-200 shadow-saas flex items-center gap-1 text-xs">
+        <button
+          type="button"
+          onClick={() => setLayerMode('points')}
+          className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors ${
+            layerMode === 'points'
+              ? 'bg-ocean-600 text-white shadow-sm'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          <MapPin className="w-3.5 h-3.5" />
+          <span>Point Pins</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setLayerMode('heatmap')}
+          className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors ${
+            layerMode === 'heatmap'
+              ? 'bg-rose-600 text-white shadow-sm'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          <Flame className="w-3.5 h-3.5" />
+          <span>KDE Heatmap</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setLayerMode('both')}
+          className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors ${
+            layerMode === 'both'
+              ? 'bg-slate-800 text-white shadow-sm'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          <Layers className="w-3.5 h-3.5" />
+          <span>Composite</span>
+        </button>
+      </div>
 
       {/* Basemap Switcher Selector Overlay */}
       <div className="absolute top-3 right-3 z-[1000] bg-white/95 backdrop-blur-md p-2.5 rounded-xl border border-slate-200 shadow-saas text-xs space-y-1.5">

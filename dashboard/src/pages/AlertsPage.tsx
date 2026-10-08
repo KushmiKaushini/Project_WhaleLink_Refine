@@ -19,7 +19,6 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useAlertStore } from '@/store/useAlertStore'
 import SpeedDirectivePanel from '@/components/directives/SpeedDirectivePanel'
-import AlertFeedDrawer from '@/components/alerts/AlertFeedDrawer'
 import IncidentReportModal from '@/components/reports/IncidentReportModal'
 import { audioAlertManager } from '@/lib/audioChime'
 import type { CollisionRiskAlert } from '@/types/alert'
@@ -444,9 +443,6 @@ export default function AlertsPage() {
           </CardContent>
         </Card>
       )}
-
-      {/* Feed Drawer Component */}
-      <AlertFeedDrawer />
 
       {/* Official Maritime Incident Report Modal */}
       <IncidentReportModal

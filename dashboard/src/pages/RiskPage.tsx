@@ -13,6 +13,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/components/ui/table'
+import { RiskDonutChart } from '@/components/charts/RiskDonutChart'
 import { useDashboardStore } from '@/store/useDashboardStore'
 
 export default function RiskPage() {
@@ -165,65 +166,77 @@ export default function RiskPage() {
         </Card>
       </div>
 
-      {/* Dynamic Vessel Speed vs. Strike Lethality Simulation */}
-      <Card className="shadow-md overflow-hidden">
-        <CardHeader>
-          <CardTitle className="text-sm font-bold flex items-center gap-2">
-            <Ship className="w-4 h-4 text-ocean-600" />
-            <span>Vanderlaan &amp; Taggart (2007) Vessel Speed Strike Lethality Simulator</span>
-          </CardTitle>
-          <CardDescription>
-            Simulate lethal collision probability P(lethal) = 1 / (1 + exp(-(-4.89 + 0.41 × SOG)))
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
-            <div className="space-y-3 md:col-span-2">
-              <div className="flex justify-between text-xs font-semibold text-slate-700">
-                <span>Vessel Transit Speed (SOG)</span>
-                <span className="font-mono text-ocean-600 text-sm font-bold bg-ocean-50 px-2 py-0.5 rounded border border-ocean-200">
-                  {activeSpeedKnots} knots
-                </span>
-              </div>
-              <input
-                type="range"
-                min="8"
-                max="24"
-                step="0.5"
-                value={activeSpeedKnots}
-                onChange={(e) => setActiveSpeedKnots(parseFloat(e.target.value))}
-                className="w-full accent-rose-600 cursor-pointer h-2 bg-slate-200 rounded-lg"
-              />
-              <div className="flex justify-between text-[10px] text-slate-400 font-mono">
-                <span>8 kn (Safe corridor)</span>
-                <span className="text-amber-600 font-bold">10 kn (IMO Lethality Threshold)</span>
-                <span>18 kn (Container SOG)</span>
-                <span>24 kn (High speed)</span>
-              </div>
-            </div>
+      {/* Risk Analysis Grid: Sector Distribution & Strike Lethality Simulator */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-1">
+          <RiskDonutChart
+            title="Collision Risk Sector Breakdown"
+            riskSummary={riskSummary}
+          />
+        </div>
 
-            <div className="bg-slate-900 text-white p-5 rounded-2xl border border-slate-800 text-center space-y-1 shadow-lg">
-              <span className="text-xs text-slate-400 block font-medium uppercase tracking-wider">
-                Predicted Lethality Probability
-              </span>
-              <span
-                className={`text-4xl font-black font-mono block ${
-                  lethalityVal < 50
-                    ? 'text-emerald-400'
-                    : lethalityVal < 80
-                    ? 'text-amber-400'
-                    : 'text-rose-400'
-                }`}
-              >
-                {lethalityVal}%
-              </span>
-              <span className="text-[11px] text-slate-400 block pt-1">
-                {activeSpeedKnots > 10 ? 'Exceeds recommended 10-knot ceiling' : 'Sub-lethal collision velocity regime'}
-              </span>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+        <div className="lg:col-span-2">
+          {/* Dynamic Vessel Speed vs. Strike Lethality Simulation */}
+          <Card className="h-full shadow-md overflow-hidden flex flex-col justify-between">
+            <CardHeader>
+              <CardTitle className="text-sm font-bold flex items-center gap-2">
+                <Ship className="w-4 h-4 text-ocean-600" />
+                <span>Vanderlaan &amp; Taggart (2007) Strike Lethality Simulator</span>
+              </CardTitle>
+              <CardDescription>
+                Simulate lethal collision probability P(lethal) = 1 / (1 + exp(-(-4.89 + 0.41 × SOG)))
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                <div className="space-y-3 md:col-span-2">
+                  <div className="flex justify-between text-xs font-semibold text-slate-700">
+                    <span>Vessel Transit Speed (SOG)</span>
+                    <span className="font-mono text-ocean-600 text-sm font-bold bg-ocean-50 px-2 py-0.5 rounded border border-ocean-200">
+                      {activeSpeedKnots} knots
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="8"
+                    max="24"
+                    step="0.5"
+                    value={activeSpeedKnots}
+                    onChange={(e) => setActiveSpeedKnots(parseFloat(e.target.value))}
+                    className="w-full accent-rose-600 cursor-pointer h-2 bg-slate-200 rounded-lg"
+                  />
+                  <div className="flex justify-between text-[10px] text-slate-400 font-mono">
+                    <span>8 kn (Safe)</span>
+                    <span className="text-amber-600 font-bold">10 kn (IMO Ceiling)</span>
+                    <span>18 kn (Cargo)</span>
+                    <span>24 kn (Fast)</span>
+                  </div>
+                </div>
+
+                <div className="bg-slate-900 text-white p-5 rounded-2xl border border-slate-800 text-center space-y-1 shadow-lg">
+                  <span className="text-xs text-slate-400 block font-medium uppercase tracking-wider">
+                    Predicted Lethality
+                  </span>
+                  <span
+                    className={`text-4xl font-black font-mono block ${
+                      lethalityVal < 50
+                        ? 'text-emerald-400'
+                        : lethalityVal < 80
+                        ? 'text-amber-400'
+                        : 'text-rose-400'
+                    }`}
+                  >
+                    {lethalityVal}%
+                  </span>
+                  <span className="text-[11px] text-slate-400 block pt-1">
+                    {activeSpeedKnots > 10 ? 'Exceeds recommended 10-knot ceiling' : 'Sub-lethal collision velocity regime'}
+                  </span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
 
       {/* Top High-Risk Sectors Table */}
       <Card className="shadow-md overflow-hidden">
